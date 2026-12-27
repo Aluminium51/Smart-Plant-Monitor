@@ -104,7 +104,7 @@ function CalibrationSpanRuler({
             title={`Live Raw ADC: ${liveRaw}`}
             className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-[var(--bg-elevated-solid)] shadow"
             style={{
-              left: `${livePct}%`,
+              left: `${clamp(livePct, 2, 98)}%`,
               backgroundColor: markerColor,
               transition: 'left 240ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
@@ -426,7 +426,7 @@ export function CalibrateView({
                   type="button"
                   disabled={saving || !latest}
                   onClick={() => handleCapture('v1_2', 'dry')}
-                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v12-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="min-h-10 min-w-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v12-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3"
                 >
                   Capture Dry (0%)
                 </button>
@@ -434,14 +434,14 @@ export function CalibrateView({
                   type="button"
                   disabled={saving || !latest}
                   onClick={() => handleCapture('v1_2', 'wet')}
-                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v12-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="min-h-10 min-w-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v12-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3"
                 >
                   Capture Wet (100%)
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="min-w-0 space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <span>Dry Raw (0%)</span>
                   <input
                     type="number"
@@ -450,12 +450,12 @@ export function CalibrateView({
                     inputMode="numeric"
                     value={v12Dry}
                     onChange={(e) => setV12Dry(e.target.value)}
-                    className={`h-10 w-full rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
+                    className={`h-10 w-full min-w-0 rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
                       v12Invalid ? 'border-[var(--danger)]' : 'border-[var(--border-strong)]'
                     }`}
                   />
                 </label>
-                <label className="space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="min-w-0 space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <span>Wet Raw (100%)</span>
                   <input
                     type="number"
@@ -464,7 +464,7 @@ export function CalibrateView({
                     inputMode="numeric"
                     value={v12Wet}
                     onChange={(e) => setV12Wet(e.target.value)}
-                    className={`h-10 w-full rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
+                    className={`h-10 w-full min-w-0 rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
                       v12Invalid ? 'border-[var(--danger)]' : 'border-[var(--border-strong)]'
                     }`}
                   />
@@ -500,7 +500,7 @@ export function CalibrateView({
                   type="button"
                   disabled={saving || !latest}
                   onClick={() => handleCapture('v2_0', 'dry')}
-                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v20-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="min-h-10 min-w-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v20-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3"
                 >
                   Capture Dry (0%)
                 </button>
@@ -508,14 +508,14 @@ export function CalibrateView({
                   type="button"
                   disabled={saving || !latest}
                   onClick={() => handleCapture('v2_0', 'wet')}
-                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v20-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="min-h-10 min-w-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--v20-border)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-3"
                 >
                   Capture Wet (100%)
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="min-w-0 space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <span>Dry Raw (0%)</span>
                   <input
                     type="number"
@@ -524,12 +524,12 @@ export function CalibrateView({
                     inputMode="numeric"
                     value={v20Dry}
                     onChange={(e) => setV20Dry(e.target.value)}
-                    className={`h-10 w-full rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
+                    className={`h-10 w-full min-w-0 rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
                       v20Invalid ? 'border-[var(--danger)]' : 'border-[var(--border-strong)]'
                     }`}
                   />
                 </label>
-                <label className="space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="min-w-0 space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <span>Wet Raw (100%)</span>
                   <input
                     type="number"
@@ -538,7 +538,7 @@ export function CalibrateView({
                     inputMode="numeric"
                     value={v20Wet}
                     onChange={(e) => setV20Wet(e.target.value)}
-                    className={`h-10 w-full rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
+                    className={`h-10 w-full min-w-0 rounded-xl border bg-[var(--bg-elevated-solid)] px-3 font-mono text-sm text-[var(--text-primary)] tnum ${
                       v20Invalid ? 'border-[var(--danger)]' : 'border-[var(--border-strong)]'
                     }`}
                   />

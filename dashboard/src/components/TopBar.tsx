@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { Activity, Clock, Cpu, Moon, Sliders, Sprout, Sun, Wifi } from 'lucide-react';
-import { motion } from 'framer-motion';
 import type { ActiveTab, ConnectionMode, ConnectionStatus, HealthSeverity, ThemeMode } from '../types';
 import { formatUptime } from '../utils/sensorFormat';
 
@@ -172,25 +171,22 @@ export function TopBar({
                 aria-controls={`panel-${id}`}
                 onClick={() => onSelectTab(id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-sm md:flex-none ${
+                className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-1 py-1.5 text-[11px] font-medium leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] sm:flex-row sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-sm md:flex-none ${
                   active
-                    ? 'text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] text-[var(--text-primary)] shadow-sm'
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                 }`}
+                style={
+                  active
+                    ? { boxShadow: 'inset 0 1px 0 var(--specular-top), 0 2px 8px -2px rgba(0, 0, 0, 0.22)' }
+                    : undefined
+                }
               >
-                {active && (
-                  <motion.span
-                    layoutId="activeNavPill"
-                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                    className="absolute inset-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] shadow-sm"
-                    style={{ boxShadow: 'inset 0 1px 0 var(--specular-top), 0 2px 8px -2px rgba(0, 0, 0, 0.25)' }}
-                  />
-                )}
-                <Icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.85} />
-                <span className="relative z-10 max-w-full truncate">{label}</span>
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
+                <span className="max-w-full truncate">{label}</span>
                 {id === 'system' && (healthSeverity === 'warning' || healthSeverity === 'error') && (
                   <span
-                    className={`absolute right-1.5 top-1.5 z-10 h-1.5 w-1.5 rounded-full sm:static sm:h-2 sm:w-2 sm:shrink-0 ${
+                    className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full sm:static sm:h-2 sm:w-2 sm:shrink-0 ${
                       healthSeverity === 'error' ? 'bg-rose-400' : 'bg-amber-400'
                     }`}
                     aria-label={healthSeverity === 'error' ? 'Hardware issue detected' : 'Item needs attention'}
