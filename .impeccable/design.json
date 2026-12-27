@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T16:12:00+07:00",
+  "title": "Design System: Smart Plant Bio-Dome",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-space": {
+        "role": "neutral",
+        "displayName": "Obsidian Space",
+        "canonical": "#060a10",
+        "tonalRamp": ["#060a10", "#0d1520", "#172230", "#2c3d52", "#6f869e", "#98aec4", "#dde6ef", "#edf2f7"]
+      },
+      "biolum-emerald": {
+        "role": "primary",
+        "displayName": "Bioluminescent Emerald (v1.2)",
+        "canonical": "#34d399",
+        "tonalRamp": ["#041911", "#064e3b", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "hydro-cyan": {
+        "role": "secondary",
+        "displayName": "Hydro Cyan (v2.0 & Rain)",
+        "canonical": "#38bdf8",
+        "tonalRamp": ["#082f49", "#0369a1", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd", "#f0f9ff"]
+      },
+      "solar-gold": {
+        "role": "tertiary",
+        "displayName": "Solar Gold (Lux)",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#451a03", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fde68a", "#fffbeb"]
+      },
+      "signal-coral": {
+        "role": "semantic-danger",
+        "displayName": "Signal Coral (Alert)",
+        "canonical": "#fb7185",
+        "tonalRamp": ["#4c0519", "#9f1239", "#e11d48", "#f43f5e", "#fb7185", "#fda4af", "#fecdd3", "#fff1f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Sora Display", "purpose": "Primary telemetry readouts and section headings." },
+      "body": { "displayName": "Inter UI", "purpose": "Navigation, controls, descriptions, and alerts." },
+      "telemetry-mono": { "displayName": "JetBrains Mono", "purpose": "Raw ADC counts, GPIO tags, RSSI, uptime, and chart axes." }
+    },
+    "shadows": [
+      { "name": "specular-top", "value": "inset 0 1px 0 rgba(210, 236, 255, 0.18)", "purpose": "Crisp top-edge highlight on frosted HUD panels." }
+    ],
+    "motion": [
+      { "name": "spring-tab", "value": "spring(stiffness: 460, damping: 36)", "purpose": "Segmented navigation pill glide." },
+      { "name": "view-fade", "value": "160ms ease-out", "purpose": "Habitat, Analytics, and Calibrate view transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Commits calibration updates to ESP32 NVS or activates Sandbox mode.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Save to ESP32 NVS</button>",
+      "css": ".ds-btn-primary{height:40px;padding:0 16px;border:0;border-radius:12px;background:#34d399;color:#041911;font:600 14px/1 Inter,sans-serif;cursor:pointer}.ds-btn-primary:hover{background:#4ae2aa}.ds-btn-primary:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}"
+    },
+    {
+      "name": "Frosted HUD Panel",
+      "kind": "card",
+      "refersTo": "hud-panel",
+      "description": "Translucent spatial panel framing telemetry, charts, and 3D stage.",
+      "html": "<div class=\"ds-hud-panel\">Soil Moisture Probes</div>",
+      "css": ".ds-hud-panel{padding:20px;border-radius:16px;background:rgba(13,21,32,.72);border:1px solid rgba(148,196,224,.14);box-shadow:inset 0 1px 0 rgba(210,236,255,.18);color:#edf4fb;font:600 14px/1.3 Sora,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Orbital Bio-Dome",
+    "overview": "The Smart Plant Bio-Dome pairs a living, interactive 3D WebGL botanical terrarium with clean spatial sci-fi telemetry built for real daily plant care. Running as a React + TypeScript + Vite web application on your local computer or Vercel, it sheds ESP32 Flash limits so physical sensor signals come alive: foliage droop and soil sheen mirror live dual-probe moisture (GPIO 34 & GPIO 35), a 3D orbital sun and volumetric light beam track live BH1750 Lux, and 60 fps instanced raindrops shower the habitat whenever hydration spikes or the user triggers Rain.",
+    "keyCharacteristics": [
+      "Living 3D Centerpiece: Procedural 3D botanical plant, clickable physical v1.2/v2.0 soil probes, dynamic orbital sun, and instanced rain + soil splash ripples.",
+      "Restrained Spatial Glass: Frosted translucent HUD surfaces anchored by 1px hairline borders and subtle top-edge specular highlights.",
+      "Channel-Strict Functional Color: Emerald exclusively represents v1.2, Hydro Cyan represents v2.0 & rain, Solar Gold represents Lux & sunbeams, and Signal Coral activates solely for dry alerts or faults.",
+      "Practical Daily Ergonomics: Three focused views (Habitat, Analytics, Calibrate), CSV telemetry export, and instant switching between Local Vite Proxy, Direct ESP32/Tunnel URL, and Interactive Sandbox Mode."
+    ],
+    "rules": [
+      {
+        "name": "The Live-Signal Rule",
+        "body": "Glow, emission, and saturated color belong strictly to physical sensor states (the planter status collar, 3D probe LEDs, sun corona, rain droplets, and active alerts)—never to decorative chrome around static containers.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep every 3D animation (useFrame) zero-allocation and smooth via THREE.MathUtils.lerp targeting 60 fps.",
+      "Do map v1.2 strictly to Emerald (#34d399 / #059669), v2.0 strictly to Hydro Cyan (#38bdf8 / #0284c7), and Lux strictly to Solar Gold (#fbbf24 / #b45309).",
+      "Do maintain full 1px semantic borders and soft tints for alerts and honest recovery actions (including Mixed-Content guidance on HTTPS deployments)."
+    ],
+    "donts": [
+      "Don't add neon box-shadow glow halos, CRT scanlines, or cluttered cyberpunk HUD frames over the 3D viewport.",
+      "Don't place eyebrow/kicker labels above headings or one-sided border-left stripes on panels or alerts.",
+      "Don't remove WebGL error-boundary fallbacks or prefers-reduced-motion safeguards."
+    ]
+  }
+}

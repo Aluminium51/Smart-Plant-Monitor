@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 580" width="1260" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">Smart Plant Monitor — ESP32 Green Expansion Base + Breadboard (Exact Pin Order)</title>
+  <desc id="desc">Wiring diagram connecting a 30-pin ESP32 on a Green Base Expansion Board to BH1750FVI (1.VCC, 2.SCL, 3.DAT, 4.GND on Cols 9-12; 5.ADDR left unconnected/floating for 0x23) and Moisture v1.2 &amp; v2.0 (GND, VCC, AOUT on Cols 17-19 and 23-25) using 6 M-M jumpers and 6 short U-shape wires.</desc>
+
+  <defs>
+    <style>
+      .wire-halo { fill: none; stroke: #FFFFFF; stroke-width: 7.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+      .wire      { fill: none; stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; }
+      .u-wire    { fill: none; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+      .pin-lbl   { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 700; }
+      .row-lbl   { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #475569; text-anchor: middle; }
+      .col-lbl   { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #475569; text-anchor: middle; }
+    </style>
+
+    <pattern id="tieGridExp" width="22" height="19" patternUnits="userSpaceOnUse">
+      <rect x="7.5" y="6" width="7" height="7" rx="1.4" fill="#CBD5E1"/>
+      <rect x="8.9" y="7.4" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+    </pattern>
+
+    <g id="rail5_exp">
+      <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="-2.1" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+      <rect x="18.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="19.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+      <rect x="40.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="41.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+      <rect x="62.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="63.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+      <rect x="84.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="85.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+    </g>
+
+    <g id="leftRailExp">
+      <use href="#rail5_exp" x="588" y="0"/>
+      <use href="#rail5_exp" x="720" y="0"/>
+      <use href="#rail5_exp" x="852" y="0"/>
+      <use href="#rail5_exp" x="984" y="0"/>
+      <rect x="1112.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="1113.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+      <rect x="1134.5" y="-3.5" width="7" height="7" rx="1.4" fill="#CBD5E1"/><rect x="1135.9" y="-2.1" width="4.2" height="4.2" rx="0.8" fill="#334155"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="1260" height="580" fill="#F8FAFC"/>
+  <rect x="12" y="12" width="1236" height="556" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="34" y="44" font-family="system-ui,sans-serif" font-size="19" font-weight="800" fill="#0F172A">Smart Plant Monitor — ESP32 Green Base Expansion + Breadboard Wiring</text>
+  <text x="34" y="63" font-family="system-ui,sans-serif" font-size="12.5" fill="#475569">BH1750: 1.VCC · 2.SCL · 3.DAT · 4.GND (Cols 9–12, ADDR=NC/Floating)  |  Moisture v1.2 &amp; v2.0: GND · VCC · AOUT (Cols 17–19 &amp; 23–25)</text>
+  <rect x="910" y="25" width="316" height="32" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="1068" y="45" font-family="system-ui,sans-serif" font-size="12" font-weight="750" fill="#991B1B" text-anchor="middle">3.3V ONLY — SET GREEN BOARD CAP TO 3.3V</text>
+
+  <g transform="translate(15, 68)">
+    <!-- Green ESP32 Expansion Base -->
+    <rect x="44" y="64" width="336" height="422" rx="12" fill="#15803D" stroke="#14532D" stroke-width="2"/>
+    <circle cx="60" cy="80" r="6" fill="#F8FAFC" stroke="#86EFAC" stroke-width="1.5"/>
+    <circle cx="364" cy="80" r="6" fill="#F8FAFC" stroke="#86EFAC" stroke-width="1.5"/>
+    <circle cx="60" cy="470" r="6" fill="#F8FAFC" stroke="#86EFAC" stroke-width="1.5"/>
+    <circle cx="364" cy="470" r="6" fill="#F8FAFC" stroke="#86EFAC" stroke-width="1.5"/>
+    <text x="212" y="83" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#DCFCE7" text-anchor="middle">ESP32 BASE EXPANSION (30-PIN)</text>
+    <rect x="54" y="96" width="30" height="332" rx="4" fill="#166534" stroke="#4ADE80" stroke-width="1"/>
+    <rect x="340" y="96" width="30" height="332" rx="4" fill="#166534" stroke="#4ADE80" stroke-width="1"/>
+
+    <rect x="134" y="94" width="156" height="336" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="160" y="102" width="104" height="30" rx="3" fill="#0F172A"/>
+    <path d="M172 126 L172 108 L188 108 L188 122 L204 122 L204 108 L220 108 L220 122 L236 122 L236 108 L252 108" fill="none" stroke="#EAB308" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="160" y="136" width="104" height="106" rx="5" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="166" y="142" width="92" height="94" rx="3" fill="#E2E8F0"/>
+    <text x="212" y="182" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#0F172A" text-anchor="middle">ESP-WROOM-32</text>
+    <text x="212" y="198" font-family="ui-monospace,monospace" font-size="9.5" fill="#475569" text-anchor="middle">30-Pin DevKit V1</text>
+    <text x="212" y="214" font-family="ui-monospace,monospace" font-size="9" fill="#64748B" text-anchor="middle">Wi-Fi + ADC1</text>
+    <rect x="158" y="384" width="18" height="14" rx="2.5" fill="#475569"/><circle cx="167" cy="391" r="3.5" fill="#E2E8F0"/>
+    <rect x="248" y="384" width="18" height="14" rx="2.5" fill="#475569"/><circle cx="257" cy="391" r="3.5" fill="#E2E8F0"/>
+    <rect x="192" y="408" width="40" height="26" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="1.3"/>
+    <text x="212" y="425" font-family="ui-monospace,monospace" font-size="9.5" font-weight="800" fill="#1E293B" text-anchor="middle">USB</text>
+
+    <rect x="78" y="440" width="96" height="36" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.4"/>
+    <text x="126" y="455" font-family="ui-monospace,monospace" font-size="9.5" font-weight="800" fill="#991B1B" text-anchor="middle">3.3V / 5V CAP</text>
+    <text x="126" y="468" font-family="ui-monospace,monospace" font-size="9.5" font-weight="800" fill="#15803D" text-anchor="middle">SET TO 3.3V!</text>
+    <rect x="272" y="448" width="54" height="30" rx="4" fill="#0F172A" stroke="#64748B" stroke-width="1"/>
+    <text x="299" y="467" font-family="ui-monospace,monospace" font-size="9" fill="#94A3B8" text-anchor="middle">DC IN</text>
+    <text x="212" y="454" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#DCFCE7" text-anchor="middle">▲ Match USB</text>
+    <text x="212" y="467" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#DCFCE7" text-anchor="middle">direction</text>
+
+    <!-- Left 15 Pins -->
+    <g fill="#CBD5E1" stroke="#14532D" stroke-width="1">
+      <circle cx="69" cy="108" r="4"/><circle cx="69" cy="130" r="4"/><circle cx="69" cy="152" r="4"/>
+      <circle cx="69" cy="174" r="5.5" fill="#22C55E"/><circle cx="69" cy="196" r="5.5" fill="#A855F7"/>
+      <circle cx="69" cy="218" r="4"/><circle cx="69" cy="240" r="4"/><circle cx="69" cy="262" r="4"/>
+      <circle cx="69" cy="284" r="4"/><circle cx="69" cy="306" r="4"/><circle cx="69" cy="328" r="4"/>
+      <circle cx="69" cy="350" r="4"/><circle cx="69" cy="372" r="4"/><circle cx="69" cy="394" r="4"/>
+      <circle cx="69" cy="416" r="4" fill="#FCA5A5"/>
+    </g>
+    <g class="pin-lbl" fill="#DCFCE7" text-anchor="start">
+      <text x="90" y="111">EN</text><text x="90" y="133">VP</text><text x="90" y="155">VN</text>
+      <text x="90" y="177" fill="#86EFAC" font-size="10.5">D34</text><text x="90" y="199" fill="#E9D5FF" font-size="10.5">D35</text>
+      <text x="90" y="221">D32</text><text x="90" y="243">D33</text><text x="90" y="265">D25</text>
+      <text x="90" y="287">D26</text><text x="90" y="309">D27</text><text x="90" y="331">D14</text>
+      <text x="90" y="353">D12</text><text x="90" y="375">D13</text><text x="90" y="397">GND</text>
+      <text x="90" y="419" fill="#FCA5A5">VIN ✕</text>
+    </g>
+
+    <!-- Right 15 Pins -->
+    <g fill="#CBD5E1" stroke="#14532D" stroke-width="1">
+      <circle cx="355" cy="108" r="4"/><circle cx="355" cy="130" r="5.5" fill="#F59E0B"/>
+      <circle cx="355" cy="152" r="4"/><circle cx="355" cy="174" r="4"/><circle cx="355" cy="196" r="5.5" fill="#3B82F6"/>
+      <circle cx="355" cy="218" r="4"/><circle cx="355" cy="240" r="4"/><circle cx="355" cy="262" r="4"/>
+      <circle cx="355" cy="284" r="4"/><circle cx="355" cy="306" r="4"/><circle cx="355" cy="328" r="4"/>
+      <circle cx="355" cy="350" r="4"/><circle cx="355" cy="372" r="4"/>
+      <circle cx="355" cy="394" r="5.5" fill="#0F172A"/><circle cx="355" cy="416" r="5.5" fill="#EF4444"/>
+    </g>
+    <g class="pin-lbl" fill="#DCFCE7" text-anchor="end">
+      <text x="334" y="111">D23</text><text x="334" y="133" fill="#FDE68A" font-size="10.5">D22</text>
+      <text x="334" y="155">TX0</text><text x="334" y="177">RX0</text><text x="334" y="199" fill="#BFDBFE" font-size="10.5">D21</text>
+      <text x="334" y="221">D19</text><text x="334" y="243">D18</text><text x="334" y="265">D5</text>
+      <text x="334" y="287">TX2</text><text x="334" y="309">RX2</text><text x="334" y="331">D4</text>
+      <text x="334" y="353">D2</text><text x="334" y="375">D15</text>
+      <text x="334" y="397" fill="#FFFFFF" font-size="10.5">GND</text><text x="334" y="419" fill="#FCA5A5" font-size="10.5">3V3</text>
+    </g>
+
+    <!-- Breadboard -->
+    <rect x="488" y="152" width="714" height="342" rx="11" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8"/>
+    <rect x="496" y="160" width="698" height="326" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <g opacity="0.4">
+      <line x1="576" y1="168" x2="1150" y2="168" stroke="#1E293B" stroke-width="1.8"/>
+      <line x1="576" y1="201" x2="1150" y2="201" stroke="#DC2626" stroke-width="1.8"/>
+      <use href="#leftRailExp" y="176"/><use href="#leftRailExp" y="193"/>
+    </g>
+    <text x="688" y="189" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="middle">TOP RAILS UNUSED</text>
+
+    <rect x="576" y="434" width="576" height="40" rx="5" fill="#FEF2F2" opacity="0.5"/>
+    <line x1="576" y1="434" x2="1152" y2="434" stroke="#DC2626" stroke-width="2.4"/>
+    <line x1="576" y1="474" x2="1152" y2="474" stroke="#1E293B" stroke-width="2.4"/>
+    <text x="515" y="449" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#DC2626" text-anchor="middle">+</text>
+    <text x="515" y="468" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#1E293B" text-anchor="middle">-</text>
+    <text x="545" y="448" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#DC2626" text-anchor="middle">3.3V</text>
+    <text x="545" y="467" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#1E293B" text-anchor="middle">GND</text>
+    <use href="#leftRailExp" y="445"/><use href="#leftRailExp" y="464"/>
+
+    <rect x="533" y="215.5" width="616" height="95" fill="url(#tieGridExp)"/>
+    <rect x="530" y="315" width="622" height="14" rx="3.5" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1080" y="325.5" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#64748B" text-anchor="middle">CENTER TRENCH</text>
+    <rect x="533" y="332.5" width="616" height="95" fill="url(#tieGridExp)"/>
+
+    <g class="row-lbl">
+      <text x="516" y="229">a</text><text x="516" y="248">b</text><text x="516" y="267">c</text><text x="516" y="286">d</text><text x="516" y="305">e</text>
+      <text x="516" y="346">f</text><text x="516" y="365">g</text><text x="516" y="384">h</text><text x="516" y="403">i</text><text x="516" y="422">j</text>
+    </g>
+    <g class="col-lbl">
+      <text x="544" y="211">1</text><text x="632" y="211">5</text><text x="742" y="211">10</text>
+      <text x="852" y="211">15</text><text x="962" y="211">20</text><text x="1072" y="211">25</text>
+      <text x="544" y="485">1</text><text x="632" y="485">5</text><text x="742" y="485">10</text>
+      <text x="852" y="485">15</text><text x="962" y="485">20</text><text x="1072" y="485">25</text>
+    </g>
+    <line x1="1158" y1="160" x2="1158" y2="486" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <text x="1176" y="325" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748B" text-anchor="middle" transform="rotate(-90 1176 325)">Cols 29–63 unused</text>
+
+    <!-- Power M-M -->
+    <path d="M355 416 L452 416 L452 445 L610 445" class="wire-halo"/><path d="M355 416 L452 416 L452 445 L610 445" class="wire" stroke="#DC2626"/>
+    <path d="M355 394 L430 394 L430 464 L632 464" class="wire-halo"/><path d="M355 394 L430 394 L430 464 L632 464" class="wire" stroke="#1E293B"/>
+
+    <!-- BH1750 (Cols 9-12: 1.VCC, 2.SCL, 3.DAT, 4.GND; Col 13 ADDR left NC/floating -> 0x23) -->
+    <path d="M720 418 L720 445" class="wire-halo"/><path d="M720 418 L720 445" class="u-wire" stroke="#DC2626"/>
+    <path d="M786 418 L786 464" class="wire-halo"/><path d="M786 418 L786 464" class="u-wire" stroke="#1E293B"/>
+    <path d="M355 130 L468 130 L468 380 L742 380" class="wire-halo"/><path d="M355 130 L468 130 L468 380 L742 380" class="wire" stroke="#D97706"/>
+    <path d="M355 196 L452 196 L452 399 L764 399" class="wire-halo"/><path d="M355 196 L452 196 L452 399 L764 399" class="wire" stroke="#2563EB"/>
+
+    <!-- Moisture v1.2 (Cols 17-19: GND, VCC, AOUT) -->
+    <path d="M896 418 L896 464" class="wire-halo"/><path d="M896 418 L896 464" class="u-wire" stroke="#1E293B"/>
+    <path d="M918 418 L918 445" class="wire-halo"/><path d="M918 418 L918 445" class="u-wire" stroke="#DC2626"/>
+    <path d="M69 174 L26 174 L26 38 L972 38 L972 361 L940 361" class="wire-halo"/><path d="M69 174 L26 174 L26 38 L972 38 L972 361 L940 361" class="wire" stroke="#16A34A"/>
+    <path d="M896 130 L896 342" class="wire-halo"/><path d="M896 130 L896 342" class="wire" stroke="#1E293B"/>
+    <path d="M918 130 L918 342" class="wire-halo"/><path d="M918 130 L918 342" class="wire" stroke="#DC2626"/>
+    <path d="M940 130 L940 342" class="wire-halo"/><path d="M940 130 L940 342" class="wire" stroke="#16A34A"/>
+
+    <!-- Moisture v2.0 (Cols 23-25: GND, VCC, AOUT) -->
+    <path d="M1028 418 L1028 464" class="wire-halo"/><path d="M1028 418 L1028 464" class="u-wire" stroke="#1E293B"/>
+    <path d="M1050 418 L1050 445" class="wire-halo"/><path d="M1050 418 L1050 445" class="u-wire" stroke="#DC2626"/>
+    <path d="M69 196 L12 196 L12 18 L1132 18 L1132 361 L1072 361" class="wire-halo"/><path d="M69 196 L12 196 L12 18 L1132 18 L1132 361 L1072 361" class="wire" stroke="#9333EA"/>
+    <path d="M1028 130 L1028 342" class="wire-halo"/><path d="M1028 130 L1028 342" class="wire" stroke="#1E293B"/>
+    <path d="M1050 130 L1050 342" class="wire-halo"/><path d="M1050 130 L1050 342" class="wire" stroke="#DC2626"/>
+    <path d="M1072 130 L1072 342" class="wire-halo"/><path d="M1072 130 L1072 342" class="wire" stroke="#9333EA"/>
+
+    <!-- BH1750 Module -->
+    <rect x="708" y="236" width="112" height="112" rx="7" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.6"/>
+    <circle cx="719" cy="247" r="4" fill="#F1F5F9" stroke="#93C5FD" stroke-width="1.2"/>
+    <circle cx="809" cy="247" r="4" fill="#F1F5F9" stroke="#93C5FD" stroke-width="1.2"/>
+    <rect x="748" y="264" width="32" height="22" rx="3" fill="#0F172A" stroke="#93C5FD" stroke-width="1.2"/>
+    <rect x="754" y="269" width="20" height="12" rx="1.5" fill="#E0F2FE" opacity="0.9"/>
+    <text x="764" y="257" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">BH1750FVI</text>
+    <text x="764" y="302" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#DBEAFE" text-anchor="middle">Cols 9–12 · 0x23</text>
+    <g font-family="ui-monospace,monospace" font-size="9" font-weight="700" text-anchor="middle">
+      <text x="720" y="328" fill="#FCA5A5">VCC</text><text x="742" y="328" fill="#FDE68A">SCL</text>
+      <text x="764" y="328" fill="#BAE6FD">DAT</text><text x="786" y="328" fill="#E2E8F0">GND</text><text x="808" y="328" fill="#94A3B8">NC</text>
+    </g>
+    <g stroke="#1E3A8A" stroke-width="1">
+      <circle cx="720" cy="342" r="3.8" fill="#EF4444"/><circle cx="742" cy="342" r="3.8" fill="#F59E0B"/>
+      <circle cx="764" cy="342" r="3.8" fill="#38BDF8"/><circle cx="786" cy="342" r="3.8" fill="#1E293B"/><circle cx="808" cy="342" r="3.8" fill="#94A3B8" stroke-dasharray="2 1"/>
+    </g>
+
+    <!-- Moisture v1.2 & v2.0 Probe Cards (GND, VCC, AOUT) -->
+    <rect x="832" y="54" width="130" height="78" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="1.6"/>
+    <text x="897" y="73" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#F8FAFC" text-anchor="middle">Moisture v1.2</text>
+    <rect x="854" y="79" width="86" height="17" rx="4" fill="#16A34A"/>
+    <text x="897" y="91" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">Cols 17–19</text>
+    <rect x="885" y="114" width="66" height="18" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+    <text x="896" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#E2E8F0" text-anchor="middle">GND</text>
+    <text x="918" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#FCA5A5" text-anchor="middle">VCC</text>
+    <text x="940" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#86EFAC" text-anchor="middle">AOUT</text>
+    <circle cx="896" cy="126" r="3.2" fill="#1E293B"/><circle cx="918" cy="126" r="3.2" fill="#DC2626"/><circle cx="940" cy="126" r="3.2" fill="#16A34A"/>
+
+    <rect x="986" y="54" width="130" height="78" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="1.6"/>
+    <text x="1051" y="73" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#F8FAFC" text-anchor="middle">Moisture v2.0</text>
+    <rect x="1008" y="79" width="86" height="17" rx="4" fill="#9333EA"/>
+    <text x="1051" y="91" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">Cols 23–25</text>
+    <rect x="1017" y="114" width="66" height="18" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+    <text x="1028" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#E2E8F0" text-anchor="middle">GND</text>
+    <text x="1050" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#FCA5A5" text-anchor="middle">VCC</text>
+    <text x="1072" y="110" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#E9D5FF" text-anchor="middle">AOUT</text>
+    <circle cx="1028" cy="126" r="3.2" fill="#1E293B"/><circle cx="1050" cy="126" r="3.2" fill="#DC2626"/><circle cx="1072" cy="126" r="3.2" fill="#9333EA"/>
+
+    <!-- All Connection Dots -->
+    <g stroke="#FFFFFF" stroke-width="1.3">
+      <circle cx="610" cy="445" r="4.8" fill="#DC2626"/><circle cx="632" cy="464" r="4.8" fill="#1E293B"/>
+      <circle cx="720" cy="418" r="4.3" fill="#DC2626"/><circle cx="720" cy="445" r="4.3" fill="#DC2626"/>
+      <circle cx="786" cy="418" r="4.3" fill="#1E293B"/><circle cx="786" cy="464" r="4.3" fill="#1E293B"/>
+      <circle cx="742" cy="380" r="4.7" fill="#D97706"/><circle cx="764" cy="399" r="4.7" fill="#2563EB"/>
+      <circle cx="896" cy="342" r="4.3" fill="#1E293B"/><circle cx="918" cy="342" r="4.3" fill="#DC2626"/><circle cx="940" cy="342" r="4.3" fill="#16A34A"/><circle cx="940" cy="361" r="4.6" fill="#16A34A"/>
+      <circle cx="896" cy="418" r="4.3" fill="#1E293B"/><circle cx="896" cy="464" r="4.3" fill="#1E293B"/><circle cx="918" cy="418" r="4.3" fill="#DC2626"/><circle cx="918" cy="445" r="4.3" fill="#DC2626"/>
+      <circle cx="1028" cy="342" r="4.3" fill="#1E293B"/><circle cx="1050" cy="342" r="4.3" fill="#DC2626"/><circle cx="1072" cy="342" r="4.3" fill="#9333EA"/><circle cx="1072" cy="361" r="4.6" fill="#9333EA"/>
+      <circle cx="1028" cy="418" r="4.3" fill="#1E293B"/><circle cx="1028" cy="464" r="4.3" fill="#1E293B"/><circle cx="1050" cy="418" r="4.3" fill="#DC2626"/><circle cx="1050" cy="445" r="4.3" fill="#DC2626"/>
+    </g>
+
+    <!-- Callout Pills -->
+    <rect x="394" y="424" width="84" height="19" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.1"/>
+    <text x="436" y="437" font-family="ui-monospace,monospace" font-size="10" font-weight="800" fill="#B91C1C" text-anchor="middle">M-M: 3V3/GND</text>
+    <rect x="544" y="367" width="128" height="19" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.1"/>
+    <text x="608" y="380" font-family="ui-monospace,monospace" font-size="10" font-weight="800" fill="#B45309" text-anchor="middle">D22 → Col 10 (SCL)</text>
+    <rect x="544" y="390" width="128" height="19" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+    <text x="608" y="403" font-family="ui-monospace,monospace" font-size="10" font-weight="800" fill="#1D4ED8" text-anchor="middle">D21 → Col 11 (DAT)</text>
+    <rect x="798" y="404" width="90" height="20" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+    <text x="843" y="417" font-family="ui-monospace,monospace" font-size="9.2" font-weight="800" fill="#991B1B" text-anchor="middle">ADDR: ไม่ต้องต่อ</text>
+    <rect x="448" y="28" width="152" height="20" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+    <text x="524" y="42" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#15803D" text-anchor="middle">D34 → Col 19 (v1.2)</text>
+    <rect x="626" y="8" width="152" height="20" rx="5" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.2"/>
+    <text x="702" y="22" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#7E22CE" text-anchor="middle">D35 → Col 25 (v2.0)</text>
+  </g>
+</svg>

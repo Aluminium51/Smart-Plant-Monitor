@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #05090f;
+  --bg-elevated: rgba(11, 19, 30, 0.76);
+  --bg-elevated-solid: #0c1521;
+  --bg-subtle: rgba(18, 30, 46, 0.64);
+  --bg-recessed: rgba(7, 13, 22, 0.72);
+  --bg-hover: rgba(32, 50, 74, 0.58);
+
+  --border-hairline: rgba(148, 196, 224, 0.14);
+  --border-strong: rgba(148, 196, 224, 0.28);
+  --specular-top: rgba(215, 239, 255, 0.16);
+  --float-shadow: 0 12px 28px -12px rgba(0, 4, 12, 0.65);
+
+  --text-primary: #eef5fc;
+  --text-secondary: #9cb3c9;
+  --text-muted: #7e96af;
+
+  --v12: #34d399;
+  --v12-soft: rgba(52, 211, 153, 0.14);
+  --v12-border: rgba(52, 211, 153, 0.38);
+
+  --v20: #38bdf8;
+  --v20-soft: rgba(56, 189, 248, 0.14);
+  --v20-border: rgba(56, 189, 248, 0.38);
+
+  --lux: #fbbf24;
+  --lux-soft: rgba(251, 191, 36, 0.14);
+  --lux-border: rgba(251, 191, 36, 0.38);
+
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --danger-border: rgba(251, 113, 133, 0.38);
+
+  --primary-bg: #34d399;
+  --primary-hover: #4ae2aa;
+  --primary-text: #041911;
+
+  --focus-ring: #38bdf8;
+  --selection-bg: rgba(56, 189, 248, 0.28);
+  --selection-text: #f3f9ff;
+
+  --stage-rim: rgba(125, 211, 252, 0.08);
+  --shimmer-from: rgba(148, 196, 224, 0.06);
+  --shimmer-via: rgba(148, 196, 224, 0.14);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #ebf1f7;
+  --bg-elevated: rgba(255, 255, 255, 0.82);
+  --bg-elevated-solid: #ffffff;
+  --bg-subtle: rgba(226, 236, 246, 0.72);
+  --bg-recessed: rgba(214, 226, 239, 0.52);
+  --bg-hover: rgba(206, 222, 238, 0.68);
+
+  --border-hairline: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --specular-top: rgba(255, 255, 255, 0.96);
+  --float-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.18);
+
+  --text-primary: #0f172a;
+  --text-secondary: #374a60;
+  --text-muted: #485c73;
+
+  --v12: #059669;
+  --v12-soft: rgba(5, 150, 105, 0.11);
+  --v12-border: rgba(5, 150, 105, 0.34);
+
+  --v20: #0284c7;
+  --v20-soft: rgba(2, 132, 199, 0.11);
+  --v20-border: rgba(2, 132, 199, 0.34);
+
+  --lux: #b45309;
+  --lux-soft: rgba(217, 119, 6, 0.13);
+  --lux-border: rgba(217, 119, 6, 0.34);
+
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.1);
+  --danger-border: rgba(225, 29, 72, 0.32);
+
+  --primary-bg: #0f172a;
+  --primary-hover: #1e293b;
+  --primary-text: #f8fafc;
+
+  --focus-ring: #0284c7;
+  --selection-bg: rgba(2, 132, 199, 0.2);
+  --selection-text: #0f172a;
+
+  --stage-rim: rgba(14, 165, 233, 0.08);
+  --shimmer-from: rgba(15, 23, 42, 0.05);
+  --shimmer-via: rgba(15, 23, 42, 0.1);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    caret-color: var(--focus-ring);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 var(--specular-top);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+
+.hud-float {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--float-shadow);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+.hud-pill {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--float-shadow);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+.hud-inset {
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-hairline);
+}
+
+.bio-stage {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 108%, var(--stage-rim), transparent 64%),
+    var(--bg-elevated);
+}
+
+/* Channel-Aware Precision Range Input */
+.bio-range {
+  --range-accent: var(--v20);
+  --range-pct: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--range-accent) 0%,
+    var(--range-accent) var(--range-pct),
+    var(--bg-recessed) var(--range-pct),
+    var(--bg-recessed) 100%
+  );
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bio-range:hover {
+  border-color: var(--border-strong);
+}
+
+.bio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--range-accent);
+  border: 2.5px solid var(--bg-elevated-solid);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+}
+
+.bio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.bio-range:active::-webkit-slider-thumb {
+  transform: scale(1.04);
+}
+
+.bio-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--range-accent);
+  border: 2.5px solid var(--bg-elevated-solid);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bio-range::-moz-range-track {
+  background: transparent;
+}
+
+/* Loading Skeleton Shimmer */
+@keyframes bioShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-from) 25%,
+    var(--shimmer-via) 50%,
+    var(--shimmer-from) 75%
+  );
+  background-size: 200% 100%;
+  animation: bioShimmer 1.6s ease-in-out infinite;
+}
+
+/* Subtle Heartbeat Pulse for Active Telemetry Dot */
+@keyframes bioPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  animation: bioPulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .pulse-ring,
+  .skeleton-bar {
+    animation: none !important;
+  }
+}

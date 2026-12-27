@@ -1,0 +1,33 @@
+# PlatformIO / ESP32 build artifacts & Wi-Fi secrets
+.pio/
+include/secrets.h
+*.bin
+*.elf
+*.map
+
+# Node / pnpm / Vite dashboard
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.local
+.env.*.local
+*.local
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local design tool runtime artifacts
+.impeccable/config.local.json
+.impeccable/surface-brief.md
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/build/
+.impeccable/reference/

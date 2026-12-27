@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 530" width="1130" height="530" role="img" aria-labelledby="t desc">
+  <title id="t">Option 2: Test Both Moisture Sensors (v1.2 &amp; v2.0) — Only 4 Short Jumpers</title>
+  <desc id="desc">Minimal 4-jumper breadboard wiring diagram for ESP32 DevKit V1 seated in Rows a to i (Cols 4-18) with both Capacitive Soil Moisture Sensors v1.2 (GPIO 34) and v2.0 (GPIO 35) sharing the left half of the bottom 3.3V and GND power rails.</desc>
+
+  <defs>
+    <style>
+      .wire-halo  { fill: none; stroke: #FFFFFF; stroke-width: 7.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+      .wire       { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-under { fill: none; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; opacity: 0.95; }
+      .pin-lbl    { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 700; text-anchor: middle; }
+      .row-lbl    { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #475569; text-anchor: middle; }
+      .col-lbl    { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; fill: #475569; text-anchor: middle; }
+    </style>
+
+    <pattern id="tieGrid22" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect x="7" y="7" width="8" height="8" rx="1.6" fill="#CBD5E1"/>
+      <rect x="8.6" y="8.6" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+    </pattern>
+
+    <g id="rail5_22">
+      <rect x="-4" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="-2.4" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+      <rect x="18" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="19.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+      <rect x="40" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="41.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+      <rect x="62" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="63.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+      <rect x="84" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="85.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+    </g>
+
+    <g id="leftRail">
+      <use href="#rail5_22" x="122" y="0"/>
+      <use href="#rail5_22" x="254" y="0"/>
+      <use href="#rail5_22" x="386" y="0"/>
+      <use href="#rail5_22" x="518" y="0"/>
+      <rect x="646" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="647.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+      <rect x="668" y="-4" width="8" height="8" rx="1.6" fill="#CBD5E1"/><rect x="669.6" y="-2.4" width="4.8" height="4.8" rx="0.9" fill="#334155"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="1130" height="530" fill="#F8FAFC"/>
+  <rect x="12" y="12" width="1106" height="506" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="44" font-family="system-ui,sans-serif" font-size="19" font-weight="800" fill="#0F172A">Option 2: Test Both Moisture Sensors (v1.2 &amp; v2.0) — Only 4 Short Jumpers</text>
+  <rect x="814" y="24" width="284" height="30" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="956" y="43" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#991B1B" text-anchor="middle">3.3V ONLY — DO NOT USE 5V / VIN</text>
+
+  <!-- Main Diagram shifted down +42px for header -->
+  <g transform="translate(0, 42)">
+    <!-- Breadboard -->
+    <rect x="24" y="28" width="676" height="430" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8"/>
+    <rect x="33" y="37" width="658" height="412" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+
+    <g opacity="0.45">
+      <line x1="110" y1="49" x2="682" y2="49" stroke="#1E293B" stroke-width="2"/>
+      <line x1="110" y1="93" x2="682" y2="93" stroke="#DC2626" stroke-width="2"/>
+      <text x="54" y="64" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#1E293B" text-anchor="middle">-</text>
+      <text x="54" y="86" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#DC2626" text-anchor="middle">+</text>
+      <use href="#leftRail" y="60"/>
+      <use href="#leftRail" y="82"/>
+    </g>
+    <rect x="166" y="54" width="280" height="28" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="306" y="72" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#64748B" text-anchor="middle">TOP RAILS NOT NEEDED FOR THIS TEST</text>
+
+    <rect x="110" y="388" width="572" height="46" rx="6" fill="#FEF2F2" opacity="0.45"/>
+    <line x1="110" y1="388" x2="682" y2="388" stroke="#DC2626" stroke-width="2.5"/>
+    <line x1="110" y1="434" x2="682" y2="434" stroke="#1E293B" stroke-width="2.5"/>
+    <text x="54" y="405" font-family="ui-monospace,monospace" font-size="15" font-weight="800" fill="#DC2626" text-anchor="middle">+</text>
+    <text x="54" y="427" font-family="ui-monospace,monospace" font-size="15" font-weight="800" fill="#1E293B" text-anchor="middle">-</text>
+    <text x="82" y="404" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#DC2626" text-anchor="middle">3.3V</text>
+    <text x="82" y="426" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#1E293B" text-anchor="middle">GND</text>
+    <use href="#leftRail" y="400"/>
+    <use href="#leftRail" y="422"/>
+
+    <rect x="67" y="115" width="616" height="110" fill="url(#tieGrid22)"/>
+    <rect x="64" y="232" width="622" height="18" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="580" y="245" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#64748B" text-anchor="middle">CENTER TRENCH</text>
+    <rect x="67" y="257" width="616" height="110" fill="url(#tieGrid22)"/>
+
+    <g class="row-lbl">
+      <text x="52" y="130" fill="#0F172A">a</text><text x="52" y="152">b</text><text x="52" y="174">c</text><text x="52" y="196">d</text><text x="52" y="218">e</text>
+      <text x="52" y="272">f</text><text x="52" y="294">g</text><text x="52" y="316">h</text><text x="52" y="338" fill="#0F172A">i</text><text x="52" y="360" fill="#16A34A">j</text>
+    </g>
+
+    <g class="col-lbl">
+      <text x="78" y="110">1</text><text x="166" y="110">5</text><text x="276" y="110">10</text>
+      <text x="386" y="110">15</text><text x="496" y="110">20</text><text x="606" y="110">25</text>
+      <text x="78" y="447">1</text><text x="166" y="447">5</text><text x="276" y="447">10</text>
+      <text x="386" y="447">15</text><text x="496" y="447">20</text><text x="606" y="447">25</text>
+    </g>
+
+    <rect x="509" y="116" width="18" height="108" rx="4" fill="#9333EA" opacity="0.10" stroke="#9333EA" stroke-width="1" stroke-dasharray="3 2"/>
+    <rect x="531" y="116" width="18" height="108" rx="4" fill="#16A34A" opacity="0.10" stroke="#16A34A" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="518" y="109" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#7E22CE" text-anchor="middle">21</text>
+    <text x="540" y="109" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#15803D" text-anchor="middle">22</text>
+    <line x1="700" y1="28" x2="700" y2="458" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="688" y="245" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748B" text-anchor="end">→ Cols 29–63 unused</text>
+
+    <!-- ESP32 DevKit V1 (Rows a-i, Cols 4-18) -->
+    <rect x="126" y="115" width="368" height="230" rx="9" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+    <rect x="108" y="210" width="25" height="40" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+    <rect x="112" y="216" width="15" height="28" rx="1.5" fill="#94A3B8"/>
+    <text x="102" y="234" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#334155" text-anchor="end">USB</text>
+    <rect x="148" y="176" width="20" height="16" rx="3" fill="#475569" stroke="#94A3B8" stroke-width="1"/><circle cx="158" cy="184" r="4" fill="#E2E8F0"/>
+    <rect x="148" y="268" width="20" height="16" rx="3" fill="#475569" stroke="#94A3B8" stroke-width="1"/><circle cx="158" cy="276" r="4" fill="#E2E8F0"/>
+    <text x="242" y="220" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#F8FAFC" text-anchor="middle">ESP32 DevKit V1</text>
+    <text x="242" y="238" font-family="ui-monospace,monospace" font-size="11.5" fill="#94A3B8" text-anchor="middle">Rows a–i (Cols 4–18)</text>
+    <text x="242" y="255" font-family="ui-monospace,monospace" font-size="10.5" fill="#4ADE80" text-anchor="middle">Row j OPEN below</text>
+    <rect x="322" y="174" width="122" height="112" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="1.4"/>
+    <rect x="329" y="181" width="108" height="98" rx="4" fill="#E2E8F0"/>
+    <text x="383" y="224" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">ESP-WROOM-32</text>
+    <text x="383" y="242" font-family="ui-monospace,monospace" font-size="10.5" fill="#475569" text-anchor="middle">ADC1: D34, D35</text>
+    <rect x="452" y="174" width="35" height="112" rx="3" fill="#0F172A"/>
+    <path d="M459 276 L459 185 L468 185 L468 256 L478 256 L478 185 L484 185" fill="none" stroke="#EAB308" stroke-width="2.4" stroke-linecap="round"/>
+
+    <g fill="#EAB308" stroke="#0F172A" stroke-width="1">
+      <circle cx="144" cy="126" r="3.6"/><circle cx="166" cy="126" r="3.6"/><circle cx="188" cy="126" r="3.6"/>
+      <circle cx="210" cy="126" r="3.6"/><circle cx="232" cy="126" r="3.6"/><circle cx="254" cy="126" r="3.6"/>
+      <circle cx="276" cy="126" r="3.6"/><circle cx="298" cy="126" r="3.6"/><circle cx="320" cy="126" r="3.6"/>
+      <circle cx="342" cy="126" r="3.6"/><circle cx="364" cy="126" r="5" fill="#A855F7"/><circle cx="386" cy="126" r="5" fill="#22C55E"/>
+      <circle cx="408" cy="126" r="3.6"/><circle cx="430" cy="126" r="3.6"/><circle cx="452" cy="126" r="3.6"/>
+    </g>
+    <g class="pin-lbl" fill="#94A3B8">
+      <text x="144" y="144" fill="#F87171">VIN</text><text x="166" y="144">GND</text><text x="188" y="144">13</text>
+      <text x="210" y="144">12</text><text x="232" y="144">14</text><text x="254" y="144">27</text>
+      <text x="276" y="144">26</text><text x="298" y="144">25</text><text x="320" y="144">33</text>
+      <text x="342" y="144">32</text><text x="364" y="144" fill="#E9D5FF">D35</text><text x="386" y="144" fill="#BBF7D0">D34</text>
+      <text x="408" y="144">VN</text><text x="430" y="144">VP</text><text x="452" y="144">EN</text>
+    </g>
+    <g fill="#EAB308" stroke="#0F172A" stroke-width="1">
+      <circle cx="144" cy="334" r="5" fill="#EF4444"/><circle cx="166" cy="334" r="5" fill="#94A3B8"/>
+      <circle cx="188" cy="334" r="3.6"/><circle cx="210" cy="334" r="3.6"/><circle cx="232" cy="334" r="3.6"/>
+      <circle cx="254" cy="334" r="3.6"/><circle cx="276" cy="334" r="3.6"/><circle cx="298" cy="334" r="3.6"/>
+      <circle cx="320" cy="334" r="3.6"/><circle cx="342" cy="334" r="3.6"/><circle cx="364" cy="334" r="3.6"/>
+      <circle cx="386" cy="334" r="3.6"/><circle cx="408" cy="334" r="3.6"/><circle cx="430" cy="334" r="3.6"/>
+      <circle cx="452" cy="334" r="3.6"/>
+    </g>
+    <g class="pin-lbl" fill="#94A3B8">
+      <text x="144" y="321" fill="#FCA5A5">3V3</text><text x="166" y="321" fill="#E2E8F0">GND</text>
+      <text x="188" y="321">15</text><text x="210" y="321">2</text><text x="232" y="321">4</text>
+      <text x="254" y="321">RX2</text><text x="276" y="321">TX2</text><text x="298" y="321">5</text>
+      <text x="320" y="321">18</text><text x="342" y="321">19</text><text x="364" y="321">21</text>
+      <text x="386" y="321">RX0</text><text x="408" y="321">TX0</text><text x="430" y="321">22</text>
+      <text x="452" y="321">23</text>
+    </g>
+
+    <!-- 4 Short Jumpers J1-J4 -->
+    <path d="M144 356 L144 400" class="wire-halo"/><path d="M144 356 L144 400" class="wire" stroke="#DC2626"/>
+    <path d="M166 356 L166 422" class="wire-halo"/><path d="M166 356 L166 422" class="wire" stroke="#1E293B"/>
+    <path d="M364 192 L518 192" class="wire-under" stroke="#C084FC"/>
+    <path d="M386 214 L540 214" class="wire-under" stroke="#4ADE80"/>
+
+    <!-- Built-in 3-pin JST cables (Pin order: GND · VCC · AOUT) -->
+    <path d="M778 86 L728 86 L728 366 L540 366 L540 422" class="wire-halo"/><path d="M778 86 L728 86 L728 366 L540 366 L540 422" class="wire" stroke="#1E293B"/>
+    <path d="M778 118 L714 118 L714 354 L518 354 L518 400" class="wire-halo"/><path d="M778 118 L714 118 L714 354 L518 354 L518 400" class="wire" stroke="#DC2626"/>
+    <path d="M778 150 L688 150 L688 96 L518 96 L518 126" class="wire-halo"/><path d="M778 150 L688 150 L688 96 L518 96 L518 126" class="wire" stroke="#9333EA"/>
+
+    <path d="M778 250 L756 250 L756 390 L606 390 L606 422" class="wire-halo"/><path d="M778 250 L756 250 L756 390 L606 390 L606 422" class="wire" stroke="#1E293B"/>
+    <path d="M778 282 L742 282 L742 378 L584 378 L584 400" class="wire-halo"/><path d="M778 282 L742 282 L742 378 L584 378 L584 400" class="wire" stroke="#DC2626"/>
+    <path d="M778 314 L698 314 L698 148 L540 148" class="wire-halo"/><path d="M778 314 L698 314 L698 148 L540 148" class="wire" stroke="#16A34A"/>
+
+    <!-- Pin Dots -->
+    <g stroke="#FFFFFF" stroke-width="1.4">
+      <circle cx="144" cy="356" r="4.8" fill="#DC2626"/><circle cx="144" cy="400" r="4.8" fill="#DC2626"/>
+      <circle cx="166" cy="356" r="4.8" fill="#1E293B"/><circle cx="166" cy="422" r="4.8" fill="#1E293B"/>
+      <circle cx="364" cy="192" r="4.6" fill="#C084FC"/><circle cx="518" cy="192" r="4.8" fill="#9333EA"/>
+      <circle cx="386" cy="214" r="4.6" fill="#4ADE80"/><circle cx="540" cy="214" r="4.8" fill="#16A34A"/>
+      <circle cx="518" cy="126" r="4.8" fill="#9333EA"/><circle cx="518" cy="400" r="4.8" fill="#DC2626"/><circle cx="540" cy="422" r="4.8" fill="#1E293B"/>
+      <circle cx="540" cy="148" r="4.8" fill="#16A34A"/><circle cx="584" cy="400" r="4.8" fill="#DC2626"/><circle cx="606" cy="422" r="4.8" fill="#1E293B"/>
+    </g>
+
+    <!-- J1-J4 Badges -->
+    <rect x="86" y="357" width="48" height="20" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
+    <text x="110" y="371" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800" fill="#B91C1C" text-anchor="middle">J1</text>
+    <rect x="176" y="362" width="48" height="20" rx="5" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="200" y="376" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800" fill="#0F172A" text-anchor="middle">J2</text>
+    <rect x="552" y="177" width="132" height="22" rx="5" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.2"/>
+    <text x="618" y="192" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#7E22CE" text-anchor="middle">J3 (Row d: 14→21)</text>
+    <rect x="552" y="203" width="132" height="22" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+    <text x="618" y="218" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#15803D" text-anchor="middle">J4 (Row e: 15→22)</text>
+
+    <!-- Moisture v2.0 Probe (GND · VCC · AOUT) -->
+    <rect x="776" y="54" width="322" height="128" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="776" y="72" width="22" height="92" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <circle cx="787" cy="86" r="4" fill="#1E293B"/><circle cx="787" cy="118" r="4" fill="#DC2626"/><circle cx="787" cy="150" r="4" fill="#9333EA"/>
+    <text x="816" y="90" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#CBD5E1">GND</text>
+    <text x="816" y="122" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#FCA5A5">VCC</text>
+    <text x="816" y="154" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#E9D5FF">AOUT</text>
+    <text x="908" y="88" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#F8FAFC" text-anchor="middle">Moisture Sensor</text>
+    <rect x="872" y="98" width="72" height="24" rx="5" fill="#9333EA"/>
+    <text x="908" y="115" font-family="ui-monospace,monospace" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="middle">v2.0</text>
+    <text x="908" y="142" font-family="ui-monospace,monospace" font-size="11" fill="#D8B4FE" text-anchor="middle">GPIO 35 · Col 21</text>
+    <text x="908" y="160" font-family="ui-monospace,monospace" font-size="10" fill="#94A3B8" text-anchor="middle">(Built-in JST cable)</text>
+    <line x1="974" y1="62" x2="974" y2="174" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="984" y="68" width="102" height="100" rx="6" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+    <rect x="992" y="76" width="86" height="84" rx="4" fill="none" stroke="#CA8A04" stroke-width="2.6"/>
+    <line x1="1006" y1="118" x2="1064" y2="118" stroke="#CA8A04" stroke-width="3"/>
+    <text x="1035" y="106" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#FACC15" text-anchor="middle">PROBE</text>
+
+    <!-- Moisture v1.2 Probe (GND · VCC · AOUT) -->
+    <rect x="776" y="218" width="322" height="128" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="1.8"/>
+    <rect x="776" y="236" width="22" height="92" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <circle cx="787" cy="250" r="4" fill="#1E293B"/><circle cx="787" cy="282" r="4" fill="#DC2626"/><circle cx="787" cy="314" r="4" fill="#16A34A"/>
+    <text x="816" y="254" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#CBD5E1">GND</text>
+    <text x="816" y="286" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#FCA5A5">VCC</text>
+    <text x="816" y="318" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#BBF7D0">AOUT</text>
+    <text x="908" y="252" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#F8FAFC" text-anchor="middle">Moisture Sensor</text>
+    <rect x="872" y="262" width="72" height="24" rx="5" fill="#16A34A"/>
+    <text x="908" y="279" font-family="ui-monospace,monospace" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="middle">v1.2</text>
+    <text x="908" y="306" font-family="ui-monospace,monospace" font-size="11" fill="#86EFAC" text-anchor="middle">GPIO 34 · Col 22</text>
+    <text x="908" y="324" font-family="ui-monospace,monospace" font-size="10" fill="#94A3B8" text-anchor="middle">(Built-in JST cable)</text>
+    <line x1="974" y1="226" x2="974" y2="338" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="984" y="232" width="102" height="100" rx="6" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+    <rect x="992" y="240" width="86" height="84" rx="4" fill="none" stroke="#CA8A04" stroke-width="2.6"/>
+    <line x1="1006" y1="282" x2="1064" y2="282" stroke="#CA8A04" stroke-width="3"/>
+    <text x="1035" y="270" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#FACC15" text-anchor="middle">PROBE</text>
+
+    <!-- Quick-Count Summary Box -->
+    <rect x="776" y="366" width="322" height="92" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+    <text x="794" y="389" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#0F172A">Only 4 Jumpers Needed (J1–J4)</text>
+    <text x="794" y="409" font-family="ui-monospace,monospace" font-size="11" fill="#334155"><tspan font-weight="800" fill="#DC2626">J1:</tspan> Col 4 (j)→Bot +   <tspan font-weight="800" fill="#0F172A">J2:</tspan> Col 5 (j)→Bot -</text>
+    <text x="794" y="427" font-family="ui-monospace,monospace" font-size="11" fill="#334155"><tspan font-weight="800" fill="#7E22CE">J3:</tspan> Row d 14→21      <tspan font-weight="800" fill="#15803D">J4:</tspan> Row e 15→22</text>
+    <text x="794" y="446" font-family="system-ui,sans-serif" font-size="11" fill="#64748B">Both sensors share the left bottom rail (Cols 21–25).</text>
+  </g>
+</svg>
