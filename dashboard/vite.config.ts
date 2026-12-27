@@ -34,6 +34,7 @@ export default defineConfig(({ mode }) => {
             'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
             'charts-vendor': ['recharts'],
             'motion-vendor': ['framer-motion'],
+            'supabase-vendor': ['@supabase/supabase-js'],
           },
         },
       },

@@ -6,6 +6,7 @@
 #include <WiFi.h>
 #include <esp_system.h>
 
+#include "cloud_sync.h"
 #include "config.h"
 #include "sensors.h"
 #include "storage.h"
@@ -19,6 +20,22 @@
 
 #ifndef MDNS_HOSTNAME
 #define MDNS_HOSTNAME "smartplant"
+#endif
+
+#ifndef SUPABASE_URL
+#define SUPABASE_URL ""
+#endif
+
+#ifndef SUPABASE_ANON_KEY
+#define SUPABASE_ANON_KEY ""
+#endif
+
+#ifndef SUPABASE_DEVICE_ID
+#define SUPABASE_DEVICE_ID "plant-01"
+#endif
+
+#ifndef SUPABASE_DEVICE_SECRET
+#define SUPABASE_DEVICE_SECRET ""
 #endif
 
 namespace {
@@ -168,9 +185,14 @@ void setupWebServer() {
         sys["cpu_mhz"]        = ESP.getCpuFreqMHz();
         sys["chip_model"]     = ESP.getChipModel();
         sys["reset_reason"]   = resetReasonToString(esp_reset_reason());
-        sys["i2c_sda_ok"]     = snap.i2cSdaOk;
-        sys["i2c_scl_ok"]     = snap.i2cSclOk;
-        sys["bh1750_retries"] = snap.bh1750Retries;
+        sys["i2c_sda_ok"]      = snap.i2cSdaOk;
+        sys["i2c_scl_ok"]      = snap.i2cSclOk;
+        sys["bh1750_retries"]  = snap.bh1750Retries;
+
+        const CloudSyncStatus cloud = cloudSyncGetStatus();
+        sys["cloud_enabled"]   = cloud.enabled;
+        sys["cloud_ok"]        = cloud.lastOk;
+        sys["cloud_http_code"] = cloud.lastHttpCode;
 
         String payload;
         serializeJson(doc, payload);
@@ -250,6 +272,8 @@ void setupWebServer() {
             g_calDirty = true;
             portEXIT_CRITICAL(&g_stateMux);
 
+            cloudSyncNotifyLocalCalibration();
+
             JsonDocument resp;
             resp["ok"] = true;
             resp["v1_2"]["dry"]     = next.v12Dry;
@@ -300,6 +324,34 @@ void setup() {
 
     connectWiFi();
     setupWebServer();
+
+    CloudSyncConfig cloudCfg{
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+        SUPABASE_DEVICE_ID,
+        SUPABASE_DEVICE_SECRET,
+        MDNS_HOSTNAME,
+        resetReasonToString(esp_reset_reason())
+    };
+
+    cloudSyncInit(
+        cloudCfg,
+        [](SensorSnapshot& snapOut, CalibrationConfig& calOut) {
+            portENTER_CRITICAL(&g_stateMux);
+            snapOut = g_snapshot;
+            calOut  = g_cal;
+            portEXIT_CRITICAL(&g_stateMux);
+        },
+        [](const CalibrationConfig& nextCal) {
+            portENTER_CRITICAL(&g_stateMux);
+            g_cal = nextCal;
+            g_snapshot.v1_2.percent =
+                rawToMoisturePercent(g_snapshot.v1_2.raw, g_cal.v12Dry, g_cal.v12Wet);
+            g_snapshot.v2_0.percent =
+                rawToMoisturePercent(g_snapshot.v2_0.raw, g_cal.v20Dry, g_cal.v20Wet);
+            g_calDirty = true;
+            portEXIT_CRITICAL(&g_stateMux);
+        });
 }
 
 void loop() {

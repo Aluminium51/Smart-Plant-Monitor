@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TriangleAlert, WifiOff } from 'lucide-react';
+import { RefreshCw, Sparkles, TriangleAlert, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { usePlantTelemetry } from './hooks/usePlantTelemetry';
 import { TopBar } from './components/TopBar';
@@ -29,11 +29,20 @@ export function App() {
   const [connModalOpen, setConnModalOpen] = useState(false);
 
   const telemetry = usePlantTelemetry();
-  const { latest, connectionMode, connectionStatus, failCount, lastError, linkDiagnostics } = telemetry;
+  const {
+    latest,
+    connectionMode,
+    connectionStatus,
+    failCount,
+    lastError,
+    linkDiagnostics,
+    cloudDiagnostics,
+    cloudConfigured,
+  } = telemetry;
 
   const overallHealth = useMemo(
-    () => evaluateOverallHealth(latest, connectionMode, connectionStatus, linkDiagnostics),
-    [latest, connectionMode, connectionStatus, linkDiagnostics],
+    () => evaluateOverallHealth(latest, connectionMode, connectionStatus, linkDiagnostics, cloudDiagnostics),
+    [latest, connectionMode, connectionStatus, linkDiagnostics, cloudDiagnostics],
   );
 
   useEffect(() => {
@@ -131,14 +140,42 @@ export function App() {
       <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-4 sm:px-6 sm:py-5">
         {/* Contextual Alerts (full 1px semantic borders, never one-sided accent stripes) */}
         <div className="mb-4 space-y-2 empty:mb-0" aria-live="polite">
-          {connectionMode !== 'sandbox' && failCount >= 2 && (
+          {connectionMode === 'cloud' && connectionStatus === 'cloud-offline' && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3 text-xs sm:text-sm">
               <div className="flex items-start gap-2.5 text-[var(--text-primary)]">
                 <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]" />
                 <span>
-                  Cannot reach ESP32 ({lastError || 'timeout'}). Make sure the ESP32 is powered on the same Wi-Fi, or
-                  explore in Sandbox Mode.
+                  <strong>ESP32 Offline:</strong> No cloud heartbeat from{' '}
+                  <span className="font-mono">{cloudDiagnostics.deviceId}</span> for over 60 seconds. Showing last
+                  saved reading — check ESP32 USB power or home Wi-Fi.
                 </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void telemetry.pollOnce(true);
+                  }}
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
+                >
+                  Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('system')}
+                  className="rounded-lg bg-[var(--primary-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-text)] transition hover:bg-[var(--primary-hover)]"
+                >
+                  System Health
+                </button>
+              </div>
+            </div>
+          )}
+
+          {connectionMode === 'cloud' && !latest && lastError && failCount < 2 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--v20-border)] bg-[var(--v20-soft)] px-4 py-3 text-xs sm:text-sm">
+              <div className="flex items-start gap-2.5 text-[var(--text-primary)]">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v20)]" />
+                <span>{lastError}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -154,6 +191,60 @@ export function App() {
                   className="rounded-lg bg-[var(--primary-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-text)] transition hover:bg-[var(--primary-hover)]"
                 >
                   Try Sandbox
+                </button>
+              </div>
+            </div>
+          )}
+
+          {connectionMode !== 'sandbox' && ((failCount >= 1 && !latest) || failCount >= 2) && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-soft)] px-4 py-3.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+              <div className="flex items-start gap-3 text-[var(--text-primary)]">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[var(--danger-border)] bg-[var(--bg-elevated-solid)] text-[var(--danger)]">
+                  <WifiOff className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <div className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                    {connectionMode === 'cloud'
+                      ? 'Unable to reach Supabase Cloud'
+                      : connectionMode === 'proxy'
+                        ? 'Unable to connect via Local PC Proxy'
+                        : 'Unable to connect to ESP32 (Live · Direct)'}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-primary)]">
+                    {lastError || 'No response from the ESP32 controller.'}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    No ESP32 connected right now? We recommend switching to{' '}
+                    <strong className="font-semibold text-[var(--text-primary)]">Sandbox Mode</strong> to explore the
+                    3D plant, sun, and rain controls, or open Data Source to pick another connection.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                <button
+                  type="button"
+                  onClick={() => telemetry.setConnectionMode('sandbox')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--primary-bg)] px-3.5 text-xs font-semibold text-[var(--primary-text)] transition hover:bg-[var(--primary-hover)]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Try Sandbox Mode
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void telemetry.pollOnce(true);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConnModalOpen(true)}
+                  className="inline-flex h-9 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
+                >
+                  Data Source
                 </button>
               </div>
             </div>
@@ -285,6 +376,10 @@ export function App() {
             <AnalyticsView
               latest={latest}
               history={telemetry.history}
+              connectionMode={connectionMode}
+              historyRange={telemetry.historyRange}
+              historyLoading={telemetry.historyLoading}
+              onSelectRange={telemetry.setHistoryRange}
               paused={telemetry.paused}
               onTogglePause={() => telemetry.setPaused((p) => !p)}
               onClearHistory={telemetry.clearHistory}
@@ -307,6 +402,7 @@ export function App() {
               connectionMode={connectionMode}
               directUrl={telemetry.directUrl}
               linkDiagnostics={linkDiagnostics}
+              cloudDiagnostics={cloudDiagnostics}
               health={overallHealth}
               onRefresh={() => {
                 void telemetry.pollOnce(true);
@@ -331,6 +427,7 @@ export function App() {
               latest={latest}
               connectionMode={connectionMode}
               paused={telemetry.paused}
+              configVersion={cloudDiagnostics.configVersion}
               onCalibrate={telemetry.calibrate}
             />
           </motion.div>
@@ -354,6 +451,8 @@ export function App() {
         directUrl={telemetry.directUrl}
         onSaveDirectUrl={telemetry.setDirectUrl}
         onApplyPreset={telemetry.applySandboxPreset}
+        cloudConfigured={cloudConfigured}
+        cloudDiagnostics={cloudDiagnostics}
       />
     </div>
   );

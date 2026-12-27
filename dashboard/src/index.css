@@ -111,6 +111,8 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
     scrollbar-color: var(--border-strong) transparent;
     scrollbar-width: thin;
   }
@@ -118,6 +120,7 @@
   body {
     margin: 0;
     min-height: 100vh;
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     caret-color: var(--focus-ring);

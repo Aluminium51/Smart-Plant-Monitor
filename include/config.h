@@ -41,5 +41,13 @@ constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS    = 20000; // Initial Wi-Fi wait bef
 constexpr uint32_t WIFI_RECONNECT_INTERVAL_MS = 15000; // Background Wi-Fi reconnect retry
 constexpr uint16_t HTTP_SERVER_PORT           = 80;
 
+// ============================================================================
+// Cloud Sync (Supabase REST RPC in dedicated background FreeRTOS task)
+// ============================================================================
+constexpr uint32_t CLOUD_SYNC_INTERVAL_MS     = 5000;  // Push live state & pull config every 5s
+constexpr uint32_t CLOUD_HTTP_TIMEOUT_MS      = 4500;  // TLS + RPC request timeout
+constexpr uint32_t CLOUD_MAX_BACKOFF_MS       = 30000; // Max retry delay on consecutive failures
+constexpr uint32_t CLOUD_TASK_STACK_BYTES     = 8192;  // Stack headroom for WiFiClientSecure TLS
+
 // NVS Namespace
 constexpr const char* NVS_NAMESPACE = "plant_cal";

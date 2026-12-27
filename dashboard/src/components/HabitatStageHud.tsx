@@ -386,11 +386,11 @@ export function HabitatStageHud({
         )}
       </AnimatePresence>
 
-      {/* Bottom Floating Interactive Command Dock (stays compact single-row even on 390px mobile) */}
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between gap-1.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 sm:gap-2">
+      {/* Bottom Floating Interactive Command Dock (fits comfortably down to 320-360px mobile) */}
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-1.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 sm:gap-2">
         {/* Camera Presets with Spring Indicator */}
-        <div className="hud-pill pointer-events-auto flex items-center gap-0.5 rounded-xl p-1">
-          <Camera className="mx-1.5 hidden h-3.5 w-3.5 text-[var(--text-muted)] sm:block" />
+        <div className="hud-pill pointer-events-auto flex min-w-0 items-center gap-0.5 rounded-xl p-1">
+          <Camera className="mx-1.5 hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" />
           {CAMERA_OPTIONS.map((opt) => {
             const selected = cameraPreset === opt.id;
             return (
@@ -399,7 +399,7 @@ export function HabitatStageHud({
                 type="button"
                 onClick={() => onSelectCamera(opt.id)}
                 title={`Frame ${opt.label.toLowerCase()} camera view (click again to re-center)`}
-                className={`relative rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs ${
+                className={`relative rounded-lg px-1.5 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${
                   selected
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -419,20 +419,21 @@ export function HabitatStageHud({
         </div>
 
         {/* Action Controls: Rain / Water, Orbit Spin, Sandbox Sliders */}
-        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onToggleRain}
             aria-pressed={rainActive}
+            aria-label={rainActive ? 'Turn off 3D rain preview' : 'Turn on 3D rain preview'}
             title="Toggle 3D rain and mist preview (R)"
-            className={`inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-medium backdrop-blur-md transition sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs ${
+            className={`inline-flex h-8 items-center justify-center gap-1 rounded-xl border px-2 text-[11px] font-medium backdrop-blur-md transition sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs ${
               rainActive
                 ? 'border-[var(--v20-border)] bg-[var(--bg-elevated-solid)] text-[var(--v20)] shadow-sm'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]'
             }`}
           >
-            <CloudRain className="h-3.5 w-3.5" />
-            <span>{rainActive ? 'Rain On' : 'Rain'}</span>
+            <CloudRain className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden min-[420px]:inline">{rainActive ? 'Rain On' : 'Rain'}</span>
           </button>
 
           <button
@@ -441,7 +442,7 @@ export function HabitatStageHud({
             aria-pressed={autoRotate}
             aria-label={autoRotate ? 'Stop orbital auto-rotation' : 'Start orbital auto-rotation'}
             title="Toggle slow orbital rotation"
-            className={`grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-md transition sm:h-9 sm:w-9 ${
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border backdrop-blur-md transition sm:h-9 sm:w-9 ${
               autoRotate
                 ? 'border-[var(--v12-border)] bg-[var(--bg-elevated-solid)] text-[var(--v12)] shadow-sm'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
@@ -455,7 +456,8 @@ export function HabitatStageHud({
             onClick={() => setControlsOpen((o) => !o)}
             aria-expanded={controlsOpen}
             aria-label="Open Environment and Sandbox controls"
-            className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-[11px] font-medium backdrop-blur-md transition sm:h-9 sm:px-3 sm:text-xs ${
+            title="Environment & Sandbox sliders"
+            className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-xl border px-2 text-[11px] font-medium backdrop-blur-md transition sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs ${
               controlsOpen
                 ? 'border-[var(--v20-border)] bg-[var(--bg-elevated-solid)] text-[var(--v20)] shadow-sm'
                 : connectionMode === 'sandbox'
@@ -463,7 +465,7 @@ export function HabitatStageHud({
                   : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Simulate</span>
             {connectionMode === 'sandbox' && !controlsOpen && (
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--v20)]" />

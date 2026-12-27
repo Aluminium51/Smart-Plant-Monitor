@@ -75,6 +75,21 @@ export function TopBar({
       dot: 'bg-emerald-400',
       pulse: true,
     },
+    'cloud-live': {
+      label: 'Live · Cloud',
+      dot: 'bg-emerald-400',
+      pulse: true,
+    },
+    'cloud-stale': {
+      label: 'Sync Delayed',
+      dot: 'bg-amber-400',
+      pulse: true,
+    },
+    'cloud-offline': {
+      label: 'ESP32 Offline',
+      dot: 'bg-rose-400',
+      pulse: false,
+    },
     sandbox: {
       label: 'Sandbox',
       dot: 'bg-sky-400',
@@ -115,31 +130,31 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-x-2 gap-y-2.5 px-3 py-2.5 sm:gap-3 sm:px-6">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onSelectTab('habitat')}
-          className="group flex items-center gap-2.5 rounded-xl text-left"
+          className="group flex min-w-0 items-center gap-2 rounded-xl text-left sm:gap-2.5"
         >
-          <div className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--v12-border)] bg-[var(--v12-soft)] text-[var(--v12)] transition-transform duration-200 group-hover:scale-[1.03]">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[var(--v12-border)] bg-[var(--v12-soft)] text-[var(--v12)] transition-transform duration-200 group-hover:scale-[1.03] sm:h-9 sm:w-9">
             <BioDomeMark />
           </div>
-          <div className="flex items-baseline gap-2">
-            <h1 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)]">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate font-display text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
               Smart Plant
             </h1>
-            <span className="hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--text-muted)] sm:inline">
+            <span className="hidden shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--text-muted)] sm:inline">
               BIO-DOME
             </span>
           </div>
         </button>
 
-        {/* Center Segmented Navigation */}
+        {/* Center Segmented Navigation (4-col stacked on phones, horizontal pill row on sm+) */}
         <nav
           role="tablist"
           aria-label="Dashboard views"
-          className="order-3 flex w-full items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] p-1 md:order-2 md:w-auto"
+          className="order-3 grid w-full grid-cols-4 gap-1 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] p-1 md:order-2 md:flex md:w-auto"
         >
           {NAV_ITEMS.map(({ id, label, icon: Icon }, idx) => {
             const active = activeTab === id;
@@ -157,7 +172,7 @@ export function TopBar({
                 aria-controls={`panel-${id}`}
                 onClick={() => onSelectTab(id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm md:flex-none ${
+                className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-sm md:flex-none ${
                   active
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -171,11 +186,11 @@ export function TopBar({
                     style={{ boxShadow: 'inset 0 1px 0 var(--specular-top), 0 2px 8px -2px rgba(0, 0, 0, 0.25)' }}
                   />
                 )}
-                <Icon className="relative z-10 h-4 w-4" strokeWidth={1.85} />
-                <span className="relative z-10">{label}</span>
+                <Icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.85} />
+                <span className="relative z-10 max-w-full truncate">{label}</span>
                 {id === 'system' && (healthSeverity === 'warning' || healthSeverity === 'error') && (
                   <span
-                    className={`relative z-10 h-2 w-2 rounded-full ${
+                    className={`absolute right-1.5 top-1.5 z-10 h-1.5 w-1.5 rounded-full sm:static sm:h-2 sm:w-2 sm:shrink-0 ${
                       healthSeverity === 'error' ? 'bg-rose-400' : 'bg-amber-400'
                     }`}
                     aria-label={healthSeverity === 'error' ? 'Hardware issue detected' : 'Item needs attention'}
@@ -187,7 +202,7 @@ export function TopBar({
         </nav>
 
         {/* Right Telemetry + Connection + Theme */}
-        <div className="order-2 flex items-center gap-2 md:order-3">
+        <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3">
           <div className="hidden items-center gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-secondary)] xl:flex">
             <span className="inline-flex items-center gap-1.5 tnum" title="ESP32 Wi-Fi Signal Strength">
               <Wifi className="h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -211,16 +226,16 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenConnection}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
-            title="Configure ESP32 connection or Sandbox mode"
+            className="inline-flex h-8 max-w-[148px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] sm:h-9 sm:max-w-none sm:gap-2 sm:px-3.5 sm:text-xs"
+            title="Configure data source or Sandbox mode"
           >
-            <span className="relative flex h-2 w-2 items-center justify-center">
+            <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
               {statusMeta.pulse && (
                 <span className={`pulse-ring absolute inline-flex h-full w-full rounded-full ${statusMeta.dot}`} />
               )}
               <span className={`relative inline-flex h-2 w-2 rounded-full ${statusMeta.dot}`} />
             </span>
-            <span>{statusMeta.label}</span>
+            <span className="truncate whitespace-nowrap">{statusMeta.label}</span>
           </button>
 
           <button
@@ -228,7 +243,7 @@ export function TopBar({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to Daylight mode' : 'Switch to Dark Bio-Dome mode'}
             title={theme === 'dark' ? 'Switch to Daylight mode (T)' : 'Switch to Dark Bio-Dome mode (T)'}
-            className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] sm:h-9 sm:w-9"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>

@@ -12,16 +12,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { HistoryPoint, TelemetrySnapshot } from '../types';
+import type { ConnectionMode, HistoryPoint, HistoryRange, TelemetrySnapshot } from '../types';
 import { clamp, exportHistoryCsv, formatLuxValue } from '../utils/sensorFormat';
 
 interface AnalyticsViewProps {
   latest: TelemetrySnapshot | null;
   history: HistoryPoint[];
+  connectionMode: ConnectionMode;
+  historyRange: HistoryRange;
+  historyLoading: boolean;
+  onSelectRange: (range: HistoryRange) => void;
   paused: boolean;
   onTogglePause: () => void;
   onClearHistory: () => void;
 }
+
+const HISTORY_RANGES: { id: HistoryRange; label: string }[] = [
+  { id: 'live', label: 'Live' },
+  { id: '1h', label: '1H' },
+  { id: '24h', label: '24H' },
+  { id: '7d', label: '7D' },
+];
 
 function RangeBar({
   min,
@@ -64,6 +75,10 @@ function RangeBar({
 export function AnalyticsView({
   latest,
   history,
+  connectionMode,
+  historyRange,
+  historyLoading,
+  onSelectRange,
   paused,
   onTogglePause,
   onClearHistory,
@@ -206,27 +221,65 @@ export function AnalyticsView({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 id="analyticsChartHeading" className="font-display text-base font-semibold text-[var(--text-primary)]">
-              Rolling Telemetry History
+              {historyRange === 'live' ? 'Rolling Telemetry History' : `Cloud Telemetry History (${historyRange.toUpperCase()})`}
             </h2>
             <span className="font-mono text-xs text-[var(--text-muted)] tnum">
-              {history.length} / 120 samples · 2s
+              {historyRange === 'live'
+                ? `${history.length} / 120 samples · ${connectionMode === 'cloud' ? '5s Realtime' : '2s'}`
+                : `${history.length} cloud points · Supabase`}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onTogglePause}
-              aria-pressed={paused}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition ${
-                paused
-                  ? 'border-[var(--lux-border)] bg-[var(--lux-soft)] text-[var(--lux)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
-              }`}
+            {/* Time Range Switcher (Live always enabled; 1H/24H/7D powered by Supabase Postgres) */}
+            <div
+              role="group"
+              aria-label="History time range"
+              className="flex items-center gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] p-0.5"
             >
-              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-              {paused ? 'Resume' : 'Pause'}
-            </button>
+              {HISTORY_RANGES.map((opt) => {
+                const disabled = opt.id !== 'live' && connectionMode !== 'cloud';
+                const active = historyRange === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onSelectRange(opt.id)}
+                    title={
+                      disabled
+                        ? 'Switch to Supabase Cloud mode for persisted 1H / 24H / 7D history'
+                        : `Show ${opt.label} telemetry`
+                    }
+                    className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
+                      active
+                        ? 'border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] text-[var(--text-primary)] shadow-sm'
+                        : disabled
+                          ? 'cursor-not-allowed text-[var(--text-muted)] opacity-45'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {historyRange === 'live' && (
+              <button
+                type="button"
+                onClick={onTogglePause}
+                aria-pressed={paused}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition ${
+                  paused
+                    ? 'border-[var(--lux-border)] bg-[var(--lux-soft)] text-[var(--lux)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                {paused ? 'Resume' : 'Pause'}
+              </button>
+            )}
 
             <button
               type="button"
@@ -238,15 +291,17 @@ export function AnalyticsView({
               Export CSV
             </button>
 
-            <button
-              type="button"
-              onClick={onClearHistory}
-              disabled={history.length === 0}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear
-            </button>
+            {historyRange === 'live' && (
+              <button
+                type="button"
+                onClick={onClearHistory}
+                disabled={history.length === 0}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            )}
           </div>
         </div>
 
@@ -301,16 +356,31 @@ export function AnalyticsView({
         </div>
 
         <div className="h-[348px] w-full">
-          {history.length === 0 ? (
+          {historyLoading ? (
+            <div className="hud-inset grid h-full place-items-center rounded-xl border border-dashed border-[var(--border-strong)] p-6 text-center">
+              <div className="space-y-2">
+                <div className="skeleton-bar mx-auto h-3 w-40 rounded-full" />
+                <p className="font-mono text-xs text-[var(--text-muted)]">
+                  Loading Supabase {historyRange.toUpperCase()} telemetry history...
+                </p>
+              </div>
+            </div>
+          ) : history.length === 0 ? (
             <div className="hud-inset grid h-full place-items-center rounded-xl border border-dashed border-[var(--border-strong)] p-6 text-center">
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-[var(--text-primary)]">
-                  {paused ? 'Telemetry polling is paused' : 'Waiting for telemetry samples'}
+                  {paused
+                    ? 'Telemetry polling is paused'
+                    : historyRange === 'live'
+                      ? 'Waiting for telemetry samples'
+                      : `No readings recorded in the last ${historyRange.toUpperCase()}`}
                 </p>
                 <p className="text-xs text-[var(--text-muted)]">
                   {paused
-                    ? 'Click Resume above to continue recording 2-second readings.'
-                    : 'New moisture and Lux samples stream automatically every 2 seconds.'}
+                    ? 'Click Resume above to continue recording live readings.'
+                    : connectionMode === 'cloud'
+                      ? 'ESP32 logs smart-downsampled checkpoints every 60s or on any significant moisture/light shift.'
+                      : 'New moisture and Lux samples stream automatically every 2 seconds.'}
                 </p>
               </div>
             </div>
@@ -331,7 +401,7 @@ export function AnalyticsView({
                 <CartesianGrid stroke="var(--border-hairline)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="timeLabel"
-                  minTickGap={36}
+                  minTickGap={historyRange === '7d' ? 54 : 36}
                   tick={{ fontSize: 11, fill: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}
                   axisLine={{ stroke: 'var(--border-hairline)' }}
                   tickLine={false}

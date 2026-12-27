@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
+  CloudDiagnostics,
   ConnectionMode,
   HealthSeverity,
   LinkDiagnostics,
@@ -32,6 +33,7 @@ interface SystemHealthViewProps {
   connectionMode: ConnectionMode;
   directUrl: string;
   linkDiagnostics: LinkDiagnostics;
+  cloudDiagnostics?: CloudDiagnostics;
   health: OverallHealthReport;
   onRefresh: () => void;
   onOpenConnection: () => void;
@@ -131,6 +133,7 @@ export function SystemHealthView({
   connectionMode,
   directUrl,
   linkDiagnostics,
+  cloudDiagnostics,
   health,
   onRefresh,
   onOpenConnection,
@@ -169,11 +172,18 @@ export function SystemHealthView({
       : null;
 
   const routeLabel =
-    connectionMode === 'proxy'
-      ? 'Local PC Proxy (/api)'
-      : connectionMode === 'direct'
-        ? directUrl || 'Direct URL'
-        : 'Sandbox Simulator';
+    connectionMode === 'cloud'
+      ? `Supabase Cloud (${cloudDiagnostics?.realtimeState === 'subscribed' ? 'Realtime' : 'HTTPS'})`
+      : connectionMode === 'proxy'
+        ? 'Local PC Proxy (/api)'
+        : connectionMode === 'direct'
+          ? directUrl || 'Direct URL'
+          : 'Sandbox Simulator';
+
+  const lastHeartbeatAt =
+    connectionMode === 'cloud'
+      ? (cloudDiagnostics?.deviceUpdatedAt ?? linkDiagnostics.lastSuccessAt)
+      : linkDiagnostics.lastSuccessAt;
 
   const bannerStyle =
     health.severity === 'healthy'
@@ -258,7 +268,7 @@ export function SystemHealthView({
                   {health.headline}
                 </h2>
                 <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated-solid)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] tnum">
-                  {formatAgeSeconds(linkDiagnostics.lastSuccessAt, nowMs)}
+                  {formatAgeSeconds(lastHeartbeatAt, nowMs)}
                 </span>
               </div>
               <p className="mt-1 text-xs text-[var(--text-secondary)] sm:text-sm">{health.subtitle}</p>
@@ -394,7 +404,9 @@ export function SystemHealthView({
               </div>
             </div>
             <div className="p-3">
-              <div className="text-[var(--text-muted)]">API Response Ping</div>
+              <div className="text-[var(--text-muted)]">
+                {connectionMode === 'cloud' ? 'Cloud Sync RTT' : 'API Response Ping'}
+              </div>
               <div className="mt-1 font-display text-base font-semibold text-[var(--text-primary)] tnum">
                 {linkDiagnostics.latencyMs !== null ? `${linkDiagnostics.latencyMs} ms` : '--'}
                 {linkDiagnostics.avgLatencyMs !== null && (
@@ -447,7 +459,13 @@ export function SystemHealthView({
             </div>
             <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
               {sys
-                ? `${health.esp32.heapUsedPct}% used · UI offloaded to React + Vite keeps ESP32 heap abundant.`
+                ? `${health.esp32.heapUsedPct}% used${
+                    sys.cloud_enabled
+                      ? sys.cloud_ok
+                        ? ` · Cloud sync OK (HTTP ${sys.cloud_http_code ?? 200})`
+                        : ` · Cloud sync error (HTTP ${sys.cloud_http_code ?? -1})`
+                      : ' · UI offloaded to React + Vite keeps ESP32 heap abundant.'
+                  }`
                 : 'Run "pio run -t upload" to stream live ESP32 heap RAM, IP, SSID, and boot diagnostics.'}
             </p>
           </div>

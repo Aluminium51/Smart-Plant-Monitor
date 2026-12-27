@@ -17,6 +17,9 @@ export interface SystemInfo {
   i2c_sda_ok: boolean;
   i2c_scl_ok: boolean;
   bh1750_retries: number;
+  cloud_enabled?: boolean;
+  cloud_ok?: boolean;
+  cloud_http_code?: number;
 }
 
 export interface TelemetrySnapshot {
@@ -39,6 +42,13 @@ export interface LinkDiagnostics {
   consecutiveFailures: number;
 }
 
+export interface CloudDiagnostics {
+  deviceId: string;
+  realtimeState: 'idle' | 'subscribing' | 'subscribed' | 'error';
+  deviceUpdatedAt: number | null;
+  configVersion: number | null;
+}
+
 export type HealthSeverity = 'healthy' | 'warning' | 'error' | 'unknown';
 
 export interface CalibrateRequest {
@@ -51,6 +61,7 @@ export interface CalibrateRequest {
 export interface CalibrateResponse {
   ok: boolean;
   error?: string;
+  config_version?: number;
   v1_2: { dry: number; wet: number };
   v2_0: { dry: number; wet: number };
   alert_threshold: number;
@@ -67,8 +78,17 @@ export interface HistoryPoint {
   lux: number | null;
 }
 
-export type ConnectionMode = 'proxy' | 'direct' | 'sandbox';
-export type ConnectionStatus = 'connecting' | 'live' | 'paused' | 'reconnecting' | 'sandbox';
+export type ConnectionMode = 'cloud' | 'proxy' | 'direct' | 'sandbox';
+export type ConnectionStatus =
+  | 'connecting'
+  | 'live'
+  | 'cloud-live'
+  | 'cloud-stale'
+  | 'cloud-offline'
+  | 'paused'
+  | 'reconnecting'
+  | 'sandbox';
+export type HistoryRange = 'live' | '1h' | '24h' | '7d';
 export type ActiveTab = 'habitat' | 'analytics' | 'system' | 'calibrate';
 export type CameraPreset = 'overview' | 'probes' | 'canopy';
 export type ProbeFocus = 'none' | 'v1_2' | 'v2_0';

@@ -1,11 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchEsp32Telemetry, normalizeBaseUrl, postEsp32Calibration } from '../services/esp32Api';
+import {
+  composeCloudSnapshot,
+  fetchCloudHistory,
+  fetchCloudSnapshot,
+  getDefaultDeviceId,
+  isSupabaseConfigured,
+  postCloudCalibration,
+  subscribeCloudDevice,
+  type DeviceConfigRow,
+  type DeviceStateRow,
+} from '../services/supabaseApi';
 import type {
   CalibrateRequest,
   CalibrateResponse,
+  CloudDiagnostics,
   ConnectionMode,
   ConnectionStatus,
   HistoryPoint,
+  HistoryRange,
   LinkDiagnostics,
   SandboxPresetId,
   SandboxState,
@@ -14,6 +27,9 @@ import type {
 import { clamp, formatTimeLabel, mapPercentToRaw, mapRawToPercent } from '../utils/sensorFormat';
 
 const POLL_INTERVAL_MS = 2000;
+const CLOUD_RESYNC_INTERVAL_MS = 10000;
+export const CLOUD_STALE_MS = 15000;
+export const CLOUD_OFFLINE_MS = 60000;
 const MAX_HISTORY_POINTS = 120;
 
 const STORAGE_MODE_KEY = 'biodome-conn-mode';
@@ -89,9 +105,29 @@ export const SANDBOX_PRESETS: Record<
   },
 };
 
-function detectDefaultMode(): ConnectionMode {
+export function computeCloudConnectionStatus(
+  deviceUpdatedAt: number | null,
+  nowMs: number,
+  failCount: number,
+  paused: boolean,
+): ConnectionStatus {
+  if (paused) return 'paused';
+  if (failCount >= 2) return 'reconnecting';
+  if (deviceUpdatedAt === null) return 'connecting';
+  const ageMs = Math.max(0, nowMs - deviceUpdatedAt);
+  if (ageMs <= CLOUD_STALE_MS) return 'cloud-live';
+  if (ageMs <= CLOUD_OFFLINE_MS) return 'cloud-stale';
+  return 'cloud-offline';
+}
+
+export function detectDefaultMode(): ConnectionMode {
+  const cloudReady = isSupabaseConfigured();
+
   try {
     const saved = localStorage.getItem(STORAGE_MODE_KEY);
+    if (saved === 'cloud' && cloudReady) {
+      return 'cloud';
+    }
     if (saved === 'proxy' || saved === 'direct' || saved === 'sandbox') {
       return saved;
     }
@@ -99,17 +135,7 @@ function detectDefaultMode(): ConnectionMode {
     // ignore storage errors
   }
 
-  if (typeof window === 'undefined') return 'sandbox';
-  const host = window.location.hostname;
-  const isLocal =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host.endsWith('.local') ||
-    /^192\.168\./.test(host) ||
-    /^10\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
-
-  return isLocal ? 'proxy' : 'sandbox';
+  return 'direct';
 }
 
 function loadDirectUrl(): string {
@@ -154,7 +180,9 @@ function createSeededHistory(s: SandboxState): HistoryPoint[] {
     const phase = (20 - i) * 0.35;
     const p12 = clamp(Math.round((s.v12Pct + Math.sin(phase) * 1.4) * 10) / 10, 0, 100);
     const p20 = clamp(Math.round((s.v20Pct + Math.cos(phase * 0.85) * 1.6) * 10) / 10, 0, 100);
-    const lx = s.bh1750Ok ? Math.max(0, Math.round((s.lux + Math.sin(phase * 0.6) * Math.max(12, s.lux * 0.04)) * 10) / 10) : null;
+    const lx = s.bh1750Ok
+      ? Math.max(0, Math.round((s.lux + Math.sin(phase * 0.6) * Math.max(12, s.lux * 0.04)) * 10) / 10)
+      : null;
     const ts = now - i * POLL_INTERVAL_MS;
     points.push({
       timestamp: ts,
@@ -171,6 +199,9 @@ function createSeededHistory(s: SandboxState): HistoryPoint[] {
 }
 
 export function usePlantTelemetry() {
+  const cloudConfigured = isSupabaseConfigured();
+  const deviceId = getDefaultDeviceId();
+
   const [connectionMode, setConnectionModeState] = useState<ConnectionMode>(detectDefaultMode);
   const [directUrl, setDirectUrlState] = useState<string>(loadDirectUrl);
   const [sandbox, setSandbox] = useState<SandboxState>(loadSandboxState);
@@ -183,6 +214,9 @@ export function usePlantTelemetry() {
   const [history, setHistory] = useState<HistoryPoint[]>(() =>
     detectDefaultMode() === 'sandbox' ? createSeededHistory(loadSandboxState()) : [],
   );
+  const [historyRange, setHistoryRangeState] = useState<HistoryRange>('live');
+  const [historyLoading, setHistoryLoading] = useState(false);
+
   const [linkDiagnostics, setLinkDiagnostics] = useState<LinkDiagnostics>({
     latencyMs: null,
     avgLatencyMs: null,
@@ -192,12 +226,29 @@ export function usePlantTelemetry() {
     consecutiveFailures: 0,
   });
 
+  const [cloudDiagnostics, setCloudDiagnostics] = useState<CloudDiagnostics>({
+    deviceId,
+    realtimeState: 'idle',
+    deviceUpdatedAt: null,
+    configVersion: null,
+  });
+
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
   // Interactive rain: manual toggle OR auto-shower triggered by real moisture spikes
   const [manualRain, setManualRain] = useState(false);
   const [autoRainActive, setAutoRainActive] = useState(false);
 
   const pollingRef = useRef(false);
+  const cloudFetchingRef = useRef(false);
   const sandboxRef = useRef(sandbox);
+  const pausedRef = useRef(paused);
+  const historyRangeRef = useRef<HistoryRange>(historyRange);
+  const historyReqIdRef = useRef(0);
+  const cloudStateRowRef = useRef<DeviceStateRow | null>(null);
+  const cloudConfigRowRef = useRef<DeviceConfigRow | null>(null);
+  const lastAppendedCloudTsRef = useRef(0);
+
   const tickRef = useRef(0);
   const uptimeRef = useRef(428);
   const prevAvgMoistureRef = useRef<number | null>(null);
@@ -205,6 +256,8 @@ export function usePlantTelemetry() {
   const latencySamplesRef = useRef<number[]>([]);
 
   sandboxRef.current = sandbox;
+  pausedRef.current = paused;
+  historyRangeRef.current = historyRange;
 
   const clearAutoRain = useCallback(() => {
     setAutoRainActive(false);
@@ -225,34 +278,48 @@ export function usePlantTelemetry() {
     }, 8000);
   }, []);
 
-  const setConnectionMode = useCallback((next: ConnectionMode) => {
-    setConnectionModeState(next);
-    setFailCount(0);
-    setLastError(null);
-    clearAutoRain();
-    prevAvgMoistureRef.current = null;
-    latencySamplesRef.current = [];
-    setLinkDiagnostics({
-      latencyMs: null,
-      avgLatencyMs: null,
-      lastSuccessAt: null,
-      totalPolls: 0,
-      failedPolls: 0,
-      consecutiveFailures: 0,
-    });
-    try {
-      localStorage.setItem(STORAGE_MODE_KEY, next);
-    } catch {
-      // ignore
-    }
-    if (next === 'sandbox') {
-      setHistory(createSeededHistory(sandboxRef.current));
-    } else {
-      // Clear stale Sandbox or prior-host snapshot so loading skeletons & honest Connecting status show
-      setLatest(null);
-      setHistory([]);
-    }
-  }, [clearAutoRain]);
+  const setConnectionMode = useCallback(
+    (next: ConnectionMode) => {
+      setConnectionModeState(next);
+      setFailCount(0);
+      setLastError(null);
+      clearAutoRain();
+      prevAvgMoistureRef.current = null;
+      latencySamplesRef.current = [];
+      cloudStateRowRef.current = null;
+      cloudConfigRowRef.current = null;
+      lastAppendedCloudTsRef.current = 0;
+      setHistoryRangeState('live');
+      historyRangeRef.current = 'live';
+      setHistoryLoading(false);
+      setLinkDiagnostics({
+        latencyMs: null,
+        avgLatencyMs: null,
+        lastSuccessAt: null,
+        totalPolls: 0,
+        failedPolls: 0,
+        consecutiveFailures: 0,
+      });
+      setCloudDiagnostics({
+        deviceId,
+        realtimeState: 'idle',
+        deviceUpdatedAt: null,
+        configVersion: null,
+      });
+      try {
+        localStorage.setItem(STORAGE_MODE_KEY, next);
+      } catch {
+        // ignore
+      }
+      if (next === 'sandbox') {
+        setHistory(createSeededHistory(sandboxRef.current));
+      } else {
+        setLatest(null);
+        setHistory([]);
+      }
+    },
+    [clearAutoRain, deviceId],
+  );
 
   const setDirectUrl = useCallback((url: string) => {
     const clean = normalizeBaseUrl(url);
@@ -269,8 +336,8 @@ export function usePlantTelemetry() {
       tickRef.current += 1;
       uptimeRef.current += 2;
     }
-    const j12 = advanceClock ? (Math.sin(tickRef.current * 0.55) * 0.6 + (Math.random() - 0.5) * 0.4) : 0;
-    const j20 = advanceClock ? (Math.cos(tickRef.current * 0.48) * 0.6 + (Math.random() - 0.5) * 0.4) : 0;
+    const j12 = advanceClock ? Math.sin(tickRef.current * 0.55) * 0.6 + (Math.random() - 0.5) * 0.4 : 0;
+    const j20 = advanceClock ? Math.cos(tickRef.current * 0.48) * 0.6 + (Math.random() - 0.5) * 0.4 : 0;
     const p12 = clamp(Math.round((s.v12Pct + j12) * 10) / 10, 0, 100);
     const r12 = mapPercentToRaw(p12, s.v12Dry, s.v12Wet);
 
@@ -311,7 +378,7 @@ export function usePlantTelemetry() {
   }, []);
 
   const ingestSnapshot = useCallback(
-    (snap: TelemetrySnapshot, appendHistory: boolean) => {
+    (snap: TelemetrySnapshot, appendHistory: boolean, sampleTs?: number) => {
       const avg = (snap.v1_2.percent + snap.v2_0.percent) / 2;
       if (prevAvgMoistureRef.current !== null && avg - prevAvgMoistureRef.current >= 5) {
         triggerAutoRain();
@@ -320,10 +387,10 @@ export function usePlantTelemetry() {
       setLatest(snap);
 
       if (appendHistory) {
-        const now = Date.now();
+        const ts = sampleTs ?? Date.now();
         const pt: HistoryPoint = {
-          timestamp: now,
-          timeLabel: formatTimeLabel(now),
+          timestamp: ts,
+          timeLabel: formatTimeLabel(ts),
           v12Pct: snap.v1_2.percent,
           v12Raw: snap.v1_2.raw,
           v20Pct: snap.v2_0.percent,
@@ -355,53 +422,242 @@ export function usePlantTelemetry() {
     }));
   }, []);
 
-  const pollOnce = useCallback(async (force = false) => {
-    if ((!force && paused) || pollingRef.current) return;
-    if (connectionMode === 'sandbox') {
-      const snap = buildSandboxSnapshot(sandboxRef.current, true);
-      setFailCount(0);
-      setLastError(null);
-      recordLatency(18 + Math.round(Math.random() * 9));
-      ingestSnapshot(snap, true);
+  const applyCloudRows = useCallback(
+    (stateRow: DeviceStateRow, configRow: DeviceConfigRow | null, allowHistoryAppend: boolean) => {
+      const snap = composeCloudSnapshot(stateRow, configRow);
+      const parsedTs = Date.parse(stateRow.updated_at);
+      const updatedAt = Number.isFinite(parsedTs) ? parsedTs : Date.now();
+
+      setCloudDiagnostics((prev) => ({
+        ...prev,
+        deviceUpdatedAt: updatedAt,
+        configVersion: configRow?.config_version ?? prev.configVersion,
+      }));
+      setNowTick(Date.now());
+
+      const shouldAppend =
+        allowHistoryAppend &&
+        historyRangeRef.current === 'live' &&
+        updatedAt > lastAppendedCloudTsRef.current;
+
+      if (shouldAppend) {
+        lastAppendedCloudTsRef.current = updatedAt;
+      }
+
+      ingestSnapshot(snap, shouldAppend, updatedAt);
+    },
+    [ingestSnapshot],
+  );
+
+  const loadCloudHistory = useCallback(
+    async (range: HistoryRange) => {
+      if (!cloudConfigured) return;
+      const reqId = ++historyReqIdRef.current;
+      setHistoryLoading(true);
+      try {
+        const points = await fetchCloudHistory(deviceId, range);
+        if (reqId !== historyReqIdRef.current) return;
+        setHistory(points);
+        if (range === 'live' && points.length > 0) {
+          lastAppendedCloudTsRef.current = Math.max(
+            lastAppendedCloudTsRef.current,
+            points[points.length - 1].timestamp,
+          );
+        }
+      } catch (err) {
+        if (reqId !== historyReqIdRef.current) return;
+        setLastError(err instanceof Error ? err.message : 'Failed to load cloud history');
+      } finally {
+        if (reqId === historyReqIdRef.current) {
+          setHistoryLoading(false);
+        }
+      }
+    },
+    [cloudConfigured, deviceId],
+  );
+
+  const syncCloudOnce = useCallback(
+    async (force = false) => {
+      if (!cloudConfigured) {
+        setLastError('Supabase env vars are not configured yet (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY).');
+        return;
+      }
+      if ((!force && pausedRef.current) || cloudFetchingRef.current) return;
+
+      cloudFetchingRef.current = true;
+      const started = performance.now();
+      try {
+        const res = await fetchCloudSnapshot(deviceId);
+        const rtt = Math.max(1, Math.round(performance.now() - started));
+        setFailCount(0);
+        recordLatency(rtt);
+
+        cloudStateRowRef.current = res.stateRow;
+        cloudConfigRowRef.current = res.configRow;
+
+        if (res.stateRow) {
+          setLastError(null);
+          applyCloudRows(res.stateRow, res.configRow, true);
+        } else {
+          setCloudDiagnostics((prev) => ({
+            ...prev,
+            deviceUpdatedAt: null,
+            configVersion: res.configVersion,
+          }));
+          setLastError(`Connected to Supabase — waiting for ESP32 "${deviceId}" to send its first reading.`);
+        }
+      } catch (err) {
+        setFailCount((c) => c + 1);
+        setLastError(err instanceof Error ? err.message : 'Supabase sync error');
+        setLinkDiagnostics((prev) => ({
+          ...prev,
+          totalPolls: prev.totalPolls + 1,
+          failedPolls: prev.failedPolls + 1,
+          consecutiveFailures: prev.consecutiveFailures + 1,
+        }));
+      } finally {
+        cloudFetchingRef.current = false;
+      }
+    },
+    [cloudConfigured, deviceId, recordLatency, applyCloudRows],
+  );
+
+  const pollOnce = useCallback(
+    async (force = false) => {
+      if (connectionMode === 'cloud') {
+        await syncCloudOnce(force);
+        if (force && historyRangeRef.current !== 'live') {
+          await loadCloudHistory(historyRangeRef.current);
+        }
+        return;
+      }
+
+      if ((!force && paused) || pollingRef.current) return;
+      if (connectionMode === 'sandbox') {
+        const snap = buildSandboxSnapshot(sandboxRef.current, true);
+        setFailCount(0);
+        setLastError(null);
+        recordLatency(18 + Math.round(Math.random() * 9));
+        ingestSnapshot(snap, true);
+        return;
+      }
+
+      pollingRef.current = true;
+      const started = performance.now();
+      try {
+        const data = await fetchEsp32Telemetry(connectionMode, directUrl);
+        const rtt = Math.max(1, Math.round(performance.now() - started));
+        setFailCount(0);
+        setLastError(null);
+        recordLatency(rtt);
+        ingestSnapshot(data, true);
+      } catch (err) {
+        setFailCount((c) => c + 1);
+        setLastError(err instanceof Error ? err.message : 'Network error');
+        setLinkDiagnostics((prev) => ({
+          ...prev,
+          totalPolls: prev.totalPolls + 1,
+          failedPolls: prev.failedPolls + 1,
+          consecutiveFailures: prev.consecutiveFailures + 1,
+        }));
+      } finally {
+        pollingRef.current = false;
+      }
+    },
+    [
+      connectionMode,
+      paused,
+      directUrl,
+      syncCloudOnce,
+      loadCloudHistory,
+      buildSandboxSnapshot,
+      ingestSnapshot,
+      recordLatency,
+    ],
+  );
+
+  // Cloud Realtime + safety resync + staleness ticker
+  useEffect(() => {
+    if (connectionMode !== 'cloud') return;
+    if (!cloudConfigured) {
+      setLastError('Supabase env vars are not configured yet (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY).');
       return;
     }
 
-    pollingRef.current = true;
-    const started = performance.now();
-    try {
-      const data = await fetchEsp32Telemetry(connectionMode, directUrl);
-      const rtt = Math.max(1, Math.round(performance.now() - started));
-      setFailCount(0);
-      setLastError(null);
-      recordLatency(rtt);
-      ingestSnapshot(data, true);
-    } catch (err) {
-      setFailCount((c) => c + 1);
-      setLastError(err instanceof Error ? err.message : 'Network error');
-      setLinkDiagnostics((prev) => ({
-        ...prev,
-        totalPolls: prev.totalPolls + 1,
-        failedPolls: prev.failedPolls + 1,
-        consecutiveFailures: prev.consecutiveFailures + 1,
-      }));
-    } finally {
-      pollingRef.current = false;
-    }
-  }, [paused, connectionMode, directUrl, buildSandboxSnapshot, ingestSnapshot, recordLatency]);
+    void syncCloudOnce(true);
+    void loadCloudHistory(historyRangeRef.current);
 
+    const unsubscribe = subscribeCloudDevice(deviceId, {
+      onStateChange: (row) => {
+        cloudStateRowRef.current = row;
+        if (pausedRef.current) return;
+        setFailCount(0);
+        setLastError(null);
+        setLinkDiagnostics((prev) => ({
+          ...prev,
+          lastSuccessAt: Date.now(),
+          consecutiveFailures: 0,
+        }));
+        applyCloudRows(row, cloudConfigRowRef.current, true);
+      },
+      onConfigChange: (row) => {
+        cloudConfigRowRef.current = row;
+        setCloudDiagnostics((prev) => ({
+          ...prev,
+          configVersion: row.config_version,
+        }));
+        if (!pausedRef.current && cloudStateRowRef.current) {
+          applyCloudRows(cloudStateRowRef.current, row, false);
+        }
+      },
+      onStatus: (state) => {
+        setCloudDiagnostics((prev) => ({ ...prev, realtimeState: state }));
+      },
+    });
+
+    const resyncId = window.setInterval(() => {
+      if (!pausedRef.current) {
+        void syncCloudOnce(false);
+      }
+    }, CLOUD_RESYNC_INTERVAL_MS);
+
+    const clockId = window.setInterval(() => {
+      setNowTick(Date.now());
+    }, 1000);
+
+    return () => {
+      unsubscribe();
+      window.clearInterval(resyncId);
+      window.clearInterval(clockId);
+    };
+  }, [connectionMode, cloudConfigured, deviceId, syncCloudOnce, loadCloudHistory, applyCloudRows]);
+
+  // Local LAN (proxy / direct) & Sandbox 2s polling loop
   useEffect(() => {
-    pollOnce();
+    if (connectionMode === 'cloud') return;
+    void pollOnce();
     const id = window.setInterval(() => {
-      pollOnce();
+      void pollOnce();
     }, POLL_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [pollOnce]);
+  }, [connectionMode, pollOnce]);
 
   useEffect(() => {
     return () => {
       if (autoRainTimerRef.current) window.clearTimeout(autoRainTimerRef.current);
     };
   }, []);
+
+  const setHistoryRange = useCallback(
+    (range: HistoryRange) => {
+      setHistoryRangeState(range);
+      historyRangeRef.current = range;
+      if (connectionMode === 'cloud' && cloudConfigured) {
+        void loadCloudHistory(range);
+      }
+    },
+    [connectionMode, cloudConfigured, loadCloudHistory],
+  );
 
   const updateSandboxValues = useCallback(
     (patch: Partial<Pick<SandboxState, 'v12Pct' | 'v20Pct' | 'lux' | 'bh1750Ok'>>) => {
@@ -429,6 +685,8 @@ export function usePlantTelemetry() {
         setConnectionModeState('sandbox');
         setFailCount(0);
         setLastError(null);
+        setHistoryRangeState('live');
+        historyRangeRef.current = 'live';
         latencySamplesRef.current = [];
         setLinkDiagnostics({
           latencyMs: null,
@@ -465,7 +723,7 @@ export function usePlantTelemetry() {
   );
 
   const calibrate = useCallback(
-    async (payload: CalibrateRequest): Promise<CalibrateResponse> => {
+    async (payload: CalibrateRequest, pin?: string): Promise<CalibrateResponse> => {
       if (connectionMode === 'sandbox') {
         const cur = sandboxRef.current;
         const next: SandboxState = payload.reset
@@ -517,7 +775,29 @@ export function usePlantTelemetry() {
         };
       }
 
-      const body = await postEsp32Calibration(connectionMode, directUrl, payload);
+      const body =
+        connectionMode === 'cloud'
+          ? await postCloudCalibration(deviceId, payload, pin)
+          : await postEsp32Calibration(connectionMode, directUrl, payload);
+
+      if (connectionMode === 'cloud') {
+        const nowIso = new Date().toISOString();
+        cloudConfigRowRef.current = {
+          device_id: deviceId,
+          v12_dry: body.v1_2.dry,
+          v12_wet: body.v1_2.wet,
+          v20_dry: body.v2_0.dry,
+          v20_wet: body.v2_0.wet,
+          alert_threshold: body.alert_threshold,
+          config_version: body.config_version ?? (cloudConfigRowRef.current?.config_version ?? 1) + 1,
+          updated_at: nowIso,
+        };
+        setCloudDiagnostics((prev) => ({
+          ...prev,
+          configVersion: cloudConfigRowRef.current?.config_version ?? prev.configVersion,
+        }));
+      }
+
       setLatest((prev) => {
         if (!prev) return prev;
         return {
@@ -537,30 +817,34 @@ export function usePlantTelemetry() {
           },
         };
       });
-      if (!paused) {
+
+      if (!paused && connectionMode !== 'cloud') {
         void pollOnce();
       }
       return body;
     },
-    [connectionMode, directUrl, paused, pollOnce, buildSandboxSnapshot],
+    [connectionMode, deviceId, directUrl, paused, pollOnce, buildSandboxSnapshot],
   );
 
   const clearHistory = useCallback(() => {
     setHistory([]);
+    lastAppendedCloudTsRef.current = 0;
   }, []);
 
   const connectionStatus: ConnectionStatus =
-    connectionMode === 'sandbox'
-      ? paused
-        ? 'paused'
-        : 'sandbox'
-      : paused
-        ? 'paused'
-        : failCount >= 2
-          ? 'reconnecting'
-          : latest
-            ? 'live'
-            : 'connecting';
+    connectionMode === 'cloud'
+      ? computeCloudConnectionStatus(cloudDiagnostics.deviceUpdatedAt, nowTick, failCount, paused)
+      : connectionMode === 'sandbox'
+        ? paused
+          ? 'paused'
+          : 'sandbox'
+        : paused
+          ? 'paused'
+          : (failCount >= 1 && !latest) || failCount >= 2
+            ? 'reconnecting'
+            : latest
+              ? 'live'
+              : 'connecting';
 
   const rainActive = manualRain || autoRainActive;
 
@@ -573,8 +857,13 @@ export function usePlantTelemetry() {
     failCount,
     lastError,
     linkDiagnostics,
+    cloudDiagnostics,
+    cloudConfigured,
     latest,
     history,
+    historyRange,
+    setHistoryRange,
+    historyLoading,
     paused,
     setPaused,
     clearHistory,

@@ -1,4 +1,4 @@
-import type { HistoryPoint, LuxClassification } from '../types';
+import type { HistoryPoint, HistoryRange, LuxClassification } from '../types';
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -32,6 +32,19 @@ export function formatTimeLabel(ts: number): string {
   const d = new Date(ts);
   const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function formatHistoryLabel(ts: number, range: HistoryRange): string {
+  if (range === 'live') return formatTimeLabel(ts);
+  const d = new Date(ts);
+  const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (range === '7d') {
+    return `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()} ${hm}`;
+  }
+  return hm;
 }
 
 export function formatLuxValue(lux: number | null | undefined): string {

@@ -1,4 +1,5 @@
 import type {
+  CloudDiagnostics,
   ConnectionMode,
   ConnectionStatus,
   HealthSeverity,
@@ -253,8 +254,13 @@ export function evaluateOverallHealth(
   connectionMode: ConnectionMode,
   connectionStatus: ConnectionStatus,
   link: LinkDiagnostics,
+  cloud?: CloudDiagnostics,
 ): OverallHealthReport {
-  const isUnreachable = connectionMode !== 'sandbox' && connectionStatus === 'reconnecting';
+  const isCloud = connectionMode === 'cloud';
+  const isCloudOffline = isCloud && connectionStatus === 'cloud-offline';
+  const isCloudStale = isCloud && connectionStatus === 'cloud-stale';
+  const isUnreachable =
+    (connectionMode !== 'sandbox' && connectionStatus === 'reconnecting') || isCloudOffline;
   const wifi = evaluateWifiSignal(latest?.rssi, Boolean(latest) && !isUnreachable);
   const thr = latest?.alert_threshold ?? 30;
 
@@ -271,15 +277,27 @@ export function evaluateOverallHealth(
   const bootReason = sys?.reset_reason ?? '';
   const bootWarning = /brownout|crash|panic|watchdog/i.test(bootReason);
   const lowHeap = sys !== undefined && sys.free_heap_kb < 40;
-  const highLatency = link.avgLatencyMs !== null && link.avgLatencyMs > 600;
+  const highLatency = !isCloud && link.avgLatencyMs !== null && link.avgLatencyMs > 600;
 
   let esp32: Esp32Health;
-  if (isUnreachable) {
+  if (isCloudOffline) {
+    esp32 = {
+      severity: 'error',
+      statusLabel: 'ESP32 Offline',
+      summary: 'No cloud heartbeat for > 60s',
+      detail: `Supabase is online, but device "${cloud?.deviceId ?? 'plant-01'}" stopped pushing telemetry. Check ESP32 USB power and 2.4 GHz Wi-Fi.`,
+      wifi,
+      heapUsedPct,
+      bootWarning,
+    };
+  } else if (isUnreachable) {
     esp32 = {
       severity: 'error',
       statusLabel: 'Offline',
-      summary: 'Cannot reach ESP32',
-      detail: 'No response from /api/data. Confirm USB power, 2.4 GHz Wi-Fi, and IP in Connection Settings.',
+      summary: isCloud ? 'Cannot reach Supabase' : 'Cannot reach ESP32',
+      detail: isCloud
+        ? 'Cloud API connection failed. Check internet connectivity and your Supabase project URL/key.'
+        : 'No response from /api/data. Confirm USB power, 2.4 GHz Wi-Fi, and IP in Connection Settings.',
       wifi,
       heapUsedPct,
       bootWarning,
@@ -288,8 +306,20 @@ export function evaluateOverallHealth(
     esp32 = {
       severity: 'unknown',
       statusLabel: 'Connecting',
-      summary: 'Handshaking with ESP32',
-      detail: 'Requesting initial snapshot from /api/data...',
+      summary: isCloud ? 'Waiting for ESP32 cloud sync' : 'Handshaking with ESP32',
+      detail: isCloud
+        ? `Listening on Supabase Realtime for device "${cloud?.deviceId ?? 'plant-01'}"...`
+        : 'Requesting initial snapshot from /api/data...',
+      wifi,
+      heapUsedPct,
+      bootWarning,
+    };
+  } else if (isCloudStale) {
+    esp32 = {
+      severity: 'warning',
+      statusLabel: 'Sync Delayed',
+      summary: 'Last cloud heartbeat 15–60s ago',
+      detail: 'ESP32 missed recent 5-second cloud pushes. Check home Wi-Fi stability or router connection.',
       wifi,
       heapUsedPct,
       bootWarning,
@@ -329,15 +359,24 @@ export function evaluateOverallHealth(
   } else {
     esp32 = {
       severity: 'healthy',
-      statusLabel: connectionMode === 'sandbox' ? 'Simulated' : 'Online',
+      statusLabel:
+        connectionMode === 'sandbox'
+          ? 'Simulated'
+          : isCloud
+            ? 'Cloud Live'
+            : 'Online',
       summary:
         connectionMode === 'sandbox'
           ? 'Sandbox telemetry active'
-          : `${wifi.label} Wi-Fi · ${link.latencyMs !== null ? `${link.latencyMs} ms` : 'Connected'}`,
+          : isCloud
+            ? `${wifi.label} Wi-Fi · Supabase ${cloud?.realtimeState === 'subscribed' ? 'Realtime' : 'Sync'}`
+            : `${wifi.label} Wi-Fi · ${link.latencyMs !== null ? `${link.latencyMs} ms` : 'Connected'}`,
       detail:
         connectionMode === 'sandbox'
-          ? 'Showing simulated ESP32 diagnostics. Switch to Local Proxy or Direct URL to monitor live hardware.'
-          : 'ESP32 controller and Wi-Fi link are operating smoothly.',
+          ? 'Showing simulated ESP32 diagnostics. Switch to Supabase Cloud or Local Proxy to monitor live hardware.'
+          : isCloud
+            ? 'ESP32 is streaming live telemetry to Supabase every 5 seconds with Realtime delivery.'
+            : 'ESP32 controller and Wi-Fi link are operating smoothly.',
       wifi,
       heapUsedPct,
       bootWarning,
@@ -352,11 +391,28 @@ export function evaluateOverallHealth(
   const warnCount = items.filter((s) => s === 'warning').length + (highDriftWarning ? 1 : 0);
   const issueCount = errorCount + warnCount;
 
+  if (isCloudOffline) {
+    return {
+      severity: 'error',
+      headline: 'ESP32 Offline (Cloud Stale)',
+      subtitle: 'Showing the last saved cloud reading. Check ESP32 USB power or home Wi-Fi to resume 5-second sync.',
+      issueCount: Math.max(1, issueCount),
+      esp32,
+      v12,
+      v20,
+      bh1750,
+      highDriftWarning,
+      driftPct,
+    };
+  }
+
   if (isUnreachable) {
     return {
       severity: 'error',
-      headline: 'ESP32 Unreachable',
-      subtitle: 'Dashboard lost contact with your controller. Retrying automatically every 2 seconds.',
+      headline: isCloud ? 'Supabase Cloud Unreachable' : 'ESP32 Unreachable',
+      subtitle: isCloud
+        ? 'Dashboard could not reach Supabase. Retrying automatically.'
+        : 'Dashboard lost contact with your controller. Retrying automatically every 2 seconds.',
       issueCount: Math.max(1, issueCount),
       esp32,
       v12,
@@ -370,8 +426,10 @@ export function evaluateOverallHealth(
   if (!latest) {
     return {
       severity: 'unknown',
-      headline: 'Connecting to Hardware',
-      subtitle: 'Waiting for the first telemetry snapshot...',
+      headline: isCloud ? 'Waiting for Cloud Sync' : 'Connecting to Hardware',
+      subtitle: isCloud
+        ? `Connected to Supabase — waiting for ESP32 "${cloud?.deviceId ?? 'plant-01'}" to publish telemetry.`
+        : 'Waiting for the first telemetry snapshot...',
       issueCount: 0,
       esp32,
       v12,
@@ -401,7 +459,9 @@ export function evaluateOverallHealth(
     return {
       severity: 'warning',
       headline: `${warnCount} ${warnCount === 1 ? 'Item' : 'Items'} Need Attention`,
-      subtitle: 'Hardware is online, with a calibration, signal, or drift check recommended.',
+      subtitle: isCloudStale
+        ? 'Cloud heartbeat is delayed (15–60s). Readings may lag slightly behind live hardware.'
+        : 'Hardware is online, with a calibration, signal, or drift check recommended.',
       issueCount,
       esp32,
       v12,
@@ -414,8 +474,15 @@ export function evaluateOverallHealth(
 
   return {
     severity: 'healthy',
-    headline: connectionMode === 'sandbox' ? 'All Systems Healthy (Sandbox)' : 'All Hardware Healthy',
-    subtitle: 'ESP32 Wi-Fi, both capacitive moisture probes, and the BH1750 light sensor are reporting normally.',
+    headline:
+      connectionMode === 'sandbox'
+        ? 'All Systems Healthy (Sandbox)'
+        : isCloud
+          ? 'All Hardware Healthy (Cloud)'
+          : 'All Hardware Healthy',
+    subtitle: isCloud
+      ? 'ESP32 Wi-Fi, Supabase Realtime sync, both capacitive moisture probes, and the BH1750 light sensor are reporting normally.'
+      : 'ESP32 Wi-Fi, both capacitive moisture probes, and the BH1750 light sensor are reporting normally.',
     issueCount: 0,
     esp32,
     v12,

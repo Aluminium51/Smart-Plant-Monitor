@@ -1,5 +1,6 @@
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Droplets, RotateCcw, Save, Sliders, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Droplets, Lock, RotateCcw, Save, Sliders, TriangleAlert } from 'lucide-react';
+import { CalibrationPinError } from '../services/supabaseApi';
 import type { CalibrateRequest, CalibrateResponse, ConnectionMode, TelemetrySnapshot } from '../types';
 import { clamp } from '../utils/sensorFormat';
 
@@ -7,10 +8,20 @@ interface CalibrateViewProps {
   latest: TelemetrySnapshot | null;
   connectionMode: ConnectionMode;
   paused: boolean;
-  onCalibrate: (payload: CalibrateRequest) => Promise<CalibrateResponse>;
+  configVersion?: number | null;
+  onCalibrate: (payload: CalibrateRequest, pin?: string) => Promise<CalibrateResponse>;
 }
 
 const THRESHOLD_PRESETS = [20, 30, 40, 50];
+const STORAGE_CAL_PIN_KEY = 'biodome-cal-pin';
+
+function loadSavedPin(): string {
+  try {
+    return localStorage.getItem(STORAGE_CAL_PIN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
 
 /** Live interactive 0–4095 ADC ruler showing Wet/Dry span and current Raw ADC position */
 function CalibrationSpanRuler({
@@ -115,6 +126,7 @@ export function CalibrateView({
   latest,
   connectionMode,
   paused,
+  configVersion,
   onCalibrate,
 }: CalibrateViewProps) {
   const [v12Dry, setV12Dry] = useState('2850');
@@ -122,6 +134,8 @@ export function CalibrateView({
   const [v20Dry, setV20Dry] = useState('2750');
   const [v20Wet, setV20Wet] = useState('1150');
   const [threshold, setThreshold] = useState('30');
+  const [calPin, setCalPin] = useState<string>(loadSavedPin);
+  const [pinOpen, setPinOpen] = useState<boolean>(() => loadSavedPin().length > 0);
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'idle' | 'ok' | 'err'; text: string }>({
@@ -132,6 +146,7 @@ export function CalibrateView({
 
   const hydratedModeRef = useRef<ConnectionMode | null>(null);
   const resetTimerRef = useRef<number | null>(null);
+  const pinInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!latest) return;
@@ -159,18 +174,40 @@ export function CalibrateView({
     setThreshold(String(res.alert_threshold));
   };
 
+  const handlePinChange = (next: string) => {
+    setCalPin(next);
+    try {
+      if (next.trim()) {
+        localStorage.setItem(STORAGE_CAL_PIN_KEY, next);
+      } else {
+        localStorage.removeItem(STORAGE_CAL_PIN_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const runSave = async (payload: CalibrateRequest, okMessage: string) => {
     if (saving) return;
     setSaving(true);
     setFeedback({
       kind: 'idle',
-      text: connectionMode === 'sandbox' ? 'Updating sandbox calibration...' : 'Saving to ESP32 NVS flash...',
+      text:
+        connectionMode === 'sandbox'
+          ? 'Updating sandbox calibration...'
+          : connectionMode === 'cloud'
+            ? 'Saving to Supabase Cloud...'
+            : 'Saving to ESP32 NVS flash...',
     });
     try {
-      const res = await onCalibrate(payload);
+      const res = await onCalibrate(payload, connectionMode === 'cloud' ? calPin : undefined);
       syncFromResponse(res);
       setFeedback({ kind: 'ok', text: okMessage });
     } catch (err) {
+      if (err instanceof CalibrationPinError) {
+        setPinOpen(true);
+        window.setTimeout(() => pinInputRef.current?.focus(), 40);
+      }
       setFeedback({
         kind: 'err',
         text: err instanceof Error ? err.message : 'Failed to save calibration.',
@@ -189,7 +226,9 @@ export function CalibrateView({
     const label = `${probe === 'v1_2' ? 'v1.2' : 'v2.0'} ${end === 'dry' ? 'Dry (0%)' : 'Wet (100%)'}`;
     const payload: CalibrateRequest =
       probe === 'v1_2' ? { v1_2: { [end]: raw } } : { v2_0: { [end]: raw } };
-    void runSave(payload, `Captured ${label} = ${raw} and saved.`);
+    const suffix =
+      connectionMode === 'cloud' ? ' — ESP32 applies within ~5s.' : ' and saved.';
+    void runSave(payload, `Captured ${label} = ${raw}${suffix}`);
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -229,7 +268,9 @@ export function CalibrateView({
       },
       connectionMode === 'sandbox'
         ? 'Updated sandbox calibration and alert threshold.'
-        : 'Saved calibration and alert threshold to ESP32 NVS.',
+        : connectionMode === 'cloud'
+          ? 'Saved to Supabase — ESP32 applies to NVS within ~5s.'
+          : 'Saved calibration and alert threshold to ESP32 NVS.',
     );
   };
 
@@ -248,7 +289,12 @@ export function CalibrateView({
     }
     if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
     setResetArmed(false);
-    void runSave({ reset: true }, 'Restored factory calibration defaults.');
+    void runSave(
+      { reset: true },
+      connectionMode === 'cloud'
+        ? 'Restored factory defaults in Supabase — ESP32 syncs within ~5s.'
+        : 'Restored factory calibration defaults.',
+    );
   };
 
   const v12Invalid = v12Dry.trim() !== '' && v12Wet.trim() !== '' && Number(v12Dry) === Number(v12Wet);
@@ -292,7 +338,7 @@ export function CalibrateView({
                 : 'border-[var(--v12-border)] bg-[var(--v12-soft)] text-[var(--v12)]'
             }`}
           >
-            {paused ? 'Polling Paused' : '2s Live Refresh'}
+            {paused ? 'Sync Paused' : connectionMode === 'cloud' ? '5s Cloud Realtime' : '2s Live Refresh'}
           </span>
         </div>
 
@@ -354,7 +400,11 @@ export function CalibrateView({
               </>
             )}
             <span className="font-mono text-xs text-[var(--text-muted)]">
-              {connectionMode === 'sandbox' ? 'Sandbox Storage' : 'ESP32 NVS Flash'}
+              {connectionMode === 'sandbox'
+                ? 'Sandbox Storage'
+                : connectionMode === 'cloud'
+                  ? `Supabase Cloud${configVersion ? ` · v${configVersion}` : ''}`
+                  : 'ESP32 NVS Flash'}
             </span>
           </div>
         </div>
@@ -568,6 +618,56 @@ export function CalibrateView({
             </p>
           </div>
 
+          {/* Optional Cloud Calibration PIN Row */}
+          {connectionMode === 'cloud' && (
+            <div className="border-t border-[var(--border-hairline)] px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPinOpen((o) => !o)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+                >
+                  <Lock className="h-3.5 w-3.5 text-[var(--v20)]" />
+                  <span>
+                    {pinOpen
+                      ? 'Hide Remote Calibration PIN'
+                      : calPin
+                        ? 'Remote Calibration PIN set (click to edit)'
+                        : 'Optional Remote Calibration PIN'}
+                  </span>
+                </button>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Saved to Supabase → ESP32 NVS (~5s)
+                </span>
+              </div>
+
+              {pinOpen && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                  <input
+                    ref={pinInputRef}
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={calPin}
+                    onChange={(e) => handlePinChange(e.target.value)}
+                    placeholder="Enter PIN (only needed if cal_pin is set in Supabase)"
+                    aria-label="Remote calibration PIN"
+                    className="h-9 w-full max-w-xs rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated-solid)] px-3 font-mono text-xs text-[var(--text-primary)]"
+                  />
+                  {calPin && (
+                    <button
+                      type="button"
+                      onClick={() => handlePinChange('')}
+                      className="rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                    >
+                      Clear PIN
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Footer Actions & Status */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3.5 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -577,7 +677,11 @@ export function CalibrateView({
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--primary-bg)] px-4 text-sm font-semibold text-[var(--primary-text)] transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
-                {connectionMode === 'sandbox' ? 'Save Calibration' : 'Save to ESP32 NVS'}
+                {connectionMode === 'sandbox'
+                  ? 'Save Calibration'
+                  : connectionMode === 'cloud'
+                    ? 'Save to Cloud & Sync'
+                    : 'Save to ESP32 NVS'}
               </button>
 
               <button

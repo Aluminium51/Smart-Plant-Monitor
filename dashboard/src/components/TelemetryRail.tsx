@@ -549,7 +549,7 @@ export function TelemetryRail({
         <div className="h-[112px] w-full">
           {recentHistory.length < 2 ? (
             <div className="hud-inset grid h-full place-items-center rounded-xl text-xs text-[var(--text-muted)]">
-              Collecting 2s telemetry samples...
+              Collecting live telemetry samples...
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">

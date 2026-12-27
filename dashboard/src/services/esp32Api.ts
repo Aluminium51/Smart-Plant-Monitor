@@ -49,14 +49,51 @@ async function parseJsonSafely<T>(res: Response, endpointLabel: string): Promise
   }
 }
 
+export function formatEsp32FetchError(
+  err: unknown,
+  mode: ConnectionMode,
+  directUrl: string,
+): string {
+  const base = normalizeBaseUrl(directUrl) || 'http://192.168.1.175';
+
+  if (mode === 'direct' && isMixedContentRisk(base)) {
+    return `Browser blocked connecting to local ${base} from this HTTPS page (Mixed Content).`;
+  }
+
+  if (err instanceof Error && err.name === 'AbortError') {
+    return mode === 'direct'
+      ? `Connection timed out — ESP32 did not respond at ${base}.`
+      : 'Connection timed out — local proxy could not reach the ESP32.';
+  }
+
+  if (err instanceof TypeError) {
+    return mode === 'direct'
+      ? `Could not reach ESP32 at ${base} — check USB power, 2.4 GHz Wi-Fi, or IP address.`
+      : 'Could not reach local /api proxy — make sure the ESP32 is powered on the same Wi-Fi.';
+  }
+
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+
+  return mode === 'direct'
+    ? `Unable to connect to ESP32 at ${base}.`
+    : 'Unable to connect to ESP32.';
+}
+
 export async function fetchEsp32Telemetry(
   mode: ConnectionMode,
   directUrl: string,
 ): Promise<TelemetrySnapshot> {
   const url = buildApiUrl(mode, directUrl, '/api/data');
-  const res = await fetchWithTimeout(url, { cache: 'no-store' }, 3500);
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(url, { cache: 'no-store' }, 3500);
+  } catch (err) {
+    throw new Error(formatEsp32FetchError(err, mode, directUrl));
+  }
   if (!res.ok) {
-    throw new Error(`ESP32 unreachable (HTTP ${res.status})`);
+    throw new Error(`ESP32 returned HTTP ${res.status} at ${mode === 'direct' ? normalizeBaseUrl(directUrl) || url : '/api/data'}.`);
   }
   const data = await parseJsonSafely<TelemetrySnapshot>(res, '/api/data');
   if (!data || typeof data !== 'object' || !data.v1_2 || !data.v2_0) {
@@ -71,15 +108,20 @@ export async function postEsp32Calibration(
   payload: CalibrateRequest,
 ): Promise<CalibrateResponse> {
   const url = buildApiUrl(mode, directUrl, '/api/calibrate');
-  const res = await fetchWithTimeout(
-    url,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    },
-    5000,
-  );
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      5000,
+    );
+  } catch (err) {
+    throw new Error(formatEsp32FetchError(err, mode, directUrl));
+  }
   const body = await parseJsonSafely<CalibrateResponse>(res, '/api/calibrate');
   if (!res.ok) {
     throw new Error(body?.error || `ESP32 unreachable or rejected update (HTTP ${res.status}).`);
