@@ -135,7 +135,7 @@ export function detectDefaultMode(): ConnectionMode {
     // ignore storage errors
   }
 
-  return 'direct';
+  return cloudReady ? 'cloud' : 'direct';
 }
 
 function loadDirectUrl(): string {

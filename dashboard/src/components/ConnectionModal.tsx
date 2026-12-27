@@ -283,7 +283,9 @@ export function ConnectionModal({
                       <label htmlFor="directUrlInput" className="text-xs font-semibold text-[var(--text-primary)]">
                         ESP32 Address
                       </label>
-                      <span className="font-mono text-[11px] text-[var(--text-muted)]">Default</span>
+                      {!cloudConfigured && (
+                        <span className="font-mono text-[11px] text-[var(--text-muted)]">Default</span>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-2 sm:flex-row">
@@ -415,7 +417,7 @@ export function ConnectionModal({
                           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
                             <span>Supabase Cloud</span>
                             <span className="font-mono text-[11px] font-normal text-[var(--text-muted)]">
-                              {cloudDiagnostics.deviceId}
+                              {cloudDiagnostics.deviceId} · Default
                             </span>
                           </div>
                           <p className="text-xs text-[var(--text-secondary)]">

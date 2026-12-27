@@ -80,7 +80,7 @@ pio device monitor -b 115200
    - `VITE_DEVICE_ID` = `plant-01`
 3. **Redeploy** in Vercel! Every phone and browser opening your Vercel URL now connects directly to **Live · Cloud (Supabase Realtime)** with **Live / 1H / 24H / 7D** charts and remote calibration synced back to ESP32 NVS.
 
-> By default, new visits start in **`Live · Direct`** mode and display a plain-English connection error with a one-click **`Try Sandbox Mode`** button whenever no ESP32 is reachable. Switch to **Supabase Cloud** inside **Data Source & Connection** once your Supabase keys are configured.
+> When Supabase env vars are configured on Vercel, new visits automatically start in **`Live · Cloud`**. Without them, the dashboard defaults to **`Live · Direct`** and prompts a one-click switch to **Sandbox Mode** if no ESP32 is reachable.
 
 ---
 
